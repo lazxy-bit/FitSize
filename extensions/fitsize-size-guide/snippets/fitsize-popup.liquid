@@ -1,0 +1,14 @@
+{%- comment -%} Renders the Size Guide button + chart data for the current product. Nothing renders when the product has no active chart. {%- endcomment -%}
+{%- assign fs_chart = product.metafields['$app:fitsize'].chart.value -%}
+{%- if fs_chart != blank -%}
+  {{ 'fitsize.css' | asset_url | stylesheet_tag }}
+  <div class="fitsize-root" data-fitsize data-mode="{{ mode }}" data-position="{{ position | escape }}"
+       data-product-id="{{ product.id }}" data-track-url="{{ routes.root_url | append: 'apps/fitsize/track' }}"
+       style="--fs-btn: {{ fs_chart.settings.buttonColor | default: '#111111' | escape }};">
+    <button type="button" class="fitsize-btn {% if full_width %}fitsize-btn--full{% endif %}" data-fitsize-open aria-haspopup="dialog">
+      {{ fs_chart.settings.buttonText | default: 'Size Guide' | escape }}
+    </button>
+    <script type="application/json" data-fitsize-data>{{ fs_chart | json }}</script>
+  </div>
+  <script src="{{ 'fitsize.js' | asset_url }}" defer></script>
+{%- endif -%}

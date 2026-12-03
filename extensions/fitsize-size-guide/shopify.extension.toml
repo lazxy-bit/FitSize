@@ -1,0 +1,7 @@
+api_version = "2025-10"
+
+[[extensions]]
+type = "theme"
+name = "FitSize Size Guide"
+handle = "fitsize-size-guide"
+uid = "07891395-1551-af7a-23b7-9e80eab5435c0505c49e"

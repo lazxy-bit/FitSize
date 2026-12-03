@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "sqlite"
+  url      = "file:dev.sqlite"
+}
+
+model Session {
+  id            String    @id
+  shop          String
+  state         String
+  isOnline      Boolean   @default(false)
+  scope         String?
+  expires       DateTime?
+  accessToken   String
+  userId        BigInt?
+  firstName     String?
+  lastName      String?
+  email         String?
+  accountOwner  Boolean   @default(false)
+  locale        String?
+  collaborator  Boolean?  @default(false)
+  emailVerified Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+model ShopSettings {
+  shop           String   @id
+  plan           String   @default("FREE")   // cache of the Shopify Billing plan: FREE | BASIC | PRO
+  defaultUnit    String   @default("CM")
+  buttonText     String   @default("Size Guide")
+  buttonPosition String   @default("bottom_right") // reserved; placement is controlled in the theme editor
+  primaryColor   String   @default("#111111")
+  fontFamily     String   @default("inherit")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model SizeChart {
+  id               String   @id @default(cuid())
+  shop             String
+  name             String
+  category         String
+  templateKey      String?
+  unit             String   @default("CM")
+  columns          String   @default("[]")
+  rows             String   @default("[]")
+  style            String   @default("{}")
+  howToMeasure     String?
+  recommendEnabled Boolean  @default(false)
+  status           String   @default("DRAFT")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  assignments      ChartAssignment[]
+
+  @@index([shop])
+  @@index([shop, status])
+}
+
+model ChartAssignment {
+  id           String    @id @default(cuid())
+  shop         String
+  chartId      String
+  productId    String
+  productTitle String
+  createdAt    DateTime  @default(now())
+  chart        SizeChart @relation(fields: [chartId], references: [id], onDelete: Cascade)
+
+  @@unique([shop, productId])
+  @@index([shop, chartId])
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  shop      String
+  chartId   String?
+  productId String?
+  type      String
+  createdAt DateTime @default(now())
+
+  @@index([shop, type, createdAt])
+}

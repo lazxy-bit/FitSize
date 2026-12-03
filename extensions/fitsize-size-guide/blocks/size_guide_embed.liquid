@@ -1,0 +1,22 @@
+{%- if template.name == 'product' -%}
+  {%- render 'fitsize-popup', product: product, mode: 'floating', position: block.settings.position, full_width: false -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "FitSize floating button",
+  "target": "body",
+  "settings": [
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Button position",
+      "default": "right",
+      "options": [
+        { "value": "right", "label": "Bottom right" },
+        { "value": "left", "label": "Bottom left" }
+      ]
+    }
+  ]
+}
+{% endschema %}

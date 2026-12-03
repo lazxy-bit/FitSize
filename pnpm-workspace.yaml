@@ -1,0 +1,7 @@
+packages:
+ - 'extensions/*'
+minimumReleaseAgeExclude:
+ - '@shopify/cli@5.2.0'
+overrides:
+  qs: '^6.16.0'
+  rollup: 'npm:@rollup/wasm-node@^4.69.2'

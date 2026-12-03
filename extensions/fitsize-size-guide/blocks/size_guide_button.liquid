@@ -1,0 +1,12 @@
+{%- render 'fitsize-popup', product: product, mode: 'inline', position: '', full_width: block.settings.full_width -%}
+
+{% schema %}
+{
+  "name": "Size Guide button",
+  "target": "section",
+  "templates": ["product"],
+  "settings": [
+    { "type": "checkbox", "id": "full_width", "label": "Full-width button", "default": false }
+  ]
+}
+{% endschema %}
