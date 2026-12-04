@@ -50,6 +50,14 @@
   function init(root) {
     if (root.__fitsizeInit) return;
     root.__fitsizeInit = true;
+    // If placed inside a narrow product-info column, move below the product section for full width
+    var narrowCol = root.closest(".product__info-wrapper, .product__info-container, .product-single__meta");
+    if (narrowCol) {
+      var prodSection = narrowCol.closest(".shopify-section, section");
+      if (prodSection && prodSection.parentNode) {
+        prodSection.parentNode.insertBefore(root, prodSection.nextSibling);
+      }
+    }
     var dataEl = root.querySelector("[data-fitsize-data]");
     if (!dataEl) return;
 
@@ -81,7 +89,12 @@
           }),
         );
       });
-      chart.rows.forEach(function (r) {
+      var validRows = chart.rows.filter(function (r) {
+        return chart.columns.some(function (c) {
+          return String((r.cells && r.cells[c.id]) || "").trim() !== "";
+        });
+      });
+      validRows.forEach(function (r) {
         var tr = el("tr");
         chart.columns.forEach(function (c) {
           var v = r.cells[c.id] || "";
