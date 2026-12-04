@@ -66,14 +66,99 @@
     }
     if (!chart || !chart.columns || !chart.rows) return;
 
+    var variantData = { variants: [], sizeOptionIndex: 0, selectedVariantId: null };
+    var varEl = root.querySelector("[data-fitsize-variants]");
+    if (varEl) {
+      try {
+        variantData = JSON.parse(varEl.textContent) || variantData;
+      } catch (e) {}
+    }
+
     var cfg = chart.settings || {};
     var unit = cfg.defaultUnit === "IN" || cfg.defaultUnit === "CM" ? cfg.defaultUnit : chart.unit;
     var unitsWrap = root.querySelector("[data-fitsize-units]");
     var tableWrap = root.querySelector("[data-fitsize-tablewrap]");
+    var selectedWrap = root.querySelector("[data-fitsize-selected]");
     var howWrap = root.querySelector("[data-fitsize-how]");
     var recWrap = root.querySelector("[data-fitsize-rec]");
     var table = el("table", { class: "fitsize-table" });
     var unitBtns = {};
+    var selectedSize = null;
+    var sizeCol = chart.columns.find(function (c) { return c.type === "size"; }) || chart.columns[0];
+
+    function findVariantForSize(sizeLabel) {
+      var target = String(sizeLabel || "").trim().toLowerCase();
+      if (!target || !variantData.variants.length) return null;
+      var idx = variantData.sizeOptionIndex || 0;
+      var matches = variantData.variants.filter(function (v) {
+        var opt = (v.options && v.options[idx]) || v.title || "";
+        return String(opt).trim().toLowerCase() === target;
+      });
+      if (!matches.length) return null;
+      return matches.find(function (v) { return v.available; }) || matches[0];
+    }
+
+    function syncShopifyVariant(variant, sizeLabel) {
+      if (!variant) return;
+      var forms = document.querySelectorAll('form[action*="/cart/add"]');
+      forms.forEach(function (form) {
+        var idInput = form.querySelector('input[name="id"], select[name="id"]');
+        if (idInput) {
+          idInput.value = String(variant.id);
+          idInput.dispatchEvent(new Event("change", { bubbles: true }));
+          idInput.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+      var target = String(sizeLabel || "").trim().toLowerCase();
+      document.querySelectorAll('input[type="radio"], select[name^="options"]').forEach(function (ctrl) {
+        if (ctrl.tagName === "INPUT" && String(ctrl.value).trim().toLowerCase() === target && !ctrl.checked) {
+          ctrl.click();
+        } else if (ctrl.tagName === "SELECT") {
+          Array.prototype.forEach.call(ctrl.options, function (o) {
+            if (String(o.value).trim().toLowerCase() === target && ctrl.value !== o.value) {
+              ctrl.value = o.value;
+              ctrl.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          });
+        }
+      });
+      try {
+        var u = new URL(window.location.href);
+        u.searchParams.set("variant", String(variant.id));
+        window.history.replaceState({}, "", u.toString());
+      } catch (e) {}
+    }
+
+    function updateSelectedBar() {
+      if (!selectedWrap) return;
+      if (!selectedSize) {
+        selectedWrap.replaceChildren(
+          el("span", { text: "Select a size row below to choose your product size." }),
+        );
+        return;
+      }
+      var clearBtn = el("button", { type: "button", class: "fitsize-clear-btn", text: "Change size" });
+      clearBtn.addEventListener("click", function () {
+        selectedSize = null;
+        renderTable();
+        updateSelectedBar();
+      });
+      selectedWrap.replaceChildren(
+        el("span", {}, [
+          document.createTextNode("Selected size: "),
+          el("strong", { text: selectedSize }),
+        ]),
+        clearBtn,
+      );
+    }
+
+    function selectRow(sizeLabel, variant) {
+      if (!variant || !variant.available) return;
+      selectedSize = sizeLabel;
+      syncShopifyVariant(variant, sizeLabel);
+      renderTable();
+      updateSelectedBar();
+    }
 
     function renderTable() {
       var head = el("tr");
@@ -92,7 +177,36 @@
         });
       });
       validRows.forEach(function (r) {
-        var tr = el("tr");
+        var sizeLabel = String((r.cells && sizeCol && r.cells[sizeCol.id]) || "").trim();
+        var variant = findVariantForSize(sizeLabel);
+        var hasVariants = variantData.variants.length > 0;
+        var isAvailable = !hasVariants || (variant && variant.available);
+        var isSelected = selectedSize && sizeLabel.toLowerCase() === selectedSize.toLowerCase();
+
+        var tr = el("tr", {
+          class: !isAvailable
+            ? "fitsize-row--unavailable"
+            : isSelected
+              ? "fitsize-row--selectable fitsize-row--selected"
+              : "fitsize-row--selectable",
+          tabindex: isAvailable ? "0" : "-1",
+          role: "button",
+          "aria-pressed": String(Boolean(isSelected)),
+          "aria-disabled": String(!isAvailable),
+        });
+
+        if (isAvailable) {
+          tr.addEventListener("click", function () {
+            selectRow(sizeLabel, variant);
+          });
+          tr.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              selectRow(sizeLabel, variant);
+            }
+          });
+        }
+
         chart.columns.forEach(function (c) {
           var v = r.cells[c.id] || "";
           tr.appendChild(
@@ -122,6 +236,7 @@
     if (unitsWrap) unitsWrap.replaceChildren(cmB, inB);
     if (tableWrap) tableWrap.replaceChildren(table);
     setUnit(unit);
+    updateSelectedBar();
 
     if (howWrap) {
       var lines = (chart.howToMeasure || "")

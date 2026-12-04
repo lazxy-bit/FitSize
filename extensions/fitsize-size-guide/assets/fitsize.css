@@ -158,6 +158,60 @@
   background: rgba(232, 201, 193, 0.35);
 }
 
+/* Interactive Size Row States */
+.fitsize-selected-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #5c5449;
+}
+
+.fitsize-selected-bar strong {
+  color: #900b32;
+}
+
+.fitsize-clear-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  color: #900b32;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.fitsize-table tbody tr.fitsize-row--selectable {
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.fitsize-table tbody tr.fitsize-row--selectable:hover td:not(:first-child) {
+  background: rgba(232, 201, 193, 0.28);
+}
+
+.fitsize-table tbody tr.fitsize-row--selected td:not(:first-child) {
+  background: rgba(232, 201, 193, 0.55);
+  font-weight: 600;
+}
+
+.fitsize-table tbody tr.fitsize-row--selected {
+  outline: 2px solid #900b32;
+  outline-offset: -2px;
+}
+
+.fitsize-table tbody tr.fitsize-row--unavailable {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fitsize-table tbody tr.fitsize-row--unavailable td:first-child {
+  text-decoration: line-through;
+}
+
 /* How to Measure */
 .fitsize-how-section {
   margin-top: 22px;
