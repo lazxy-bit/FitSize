@@ -51,12 +51,9 @@
     if (root.__fitsizeInit) return;
     root.__fitsizeInit = true;
     // If placed inside a narrow product-info column, move below the product section for full width
-    var narrowCol = root.closest(".product__info-wrapper, .product__info-container, .product-single__meta");
-    if (narrowCol) {
-      var prodSection = narrowCol.closest(".shopify-section, section");
-      if (prodSection && prodSection.parentNode) {
-        prodSection.parentNode.insertBefore(root, prodSection.nextSibling);
-      }
+    var prodSection = root.closest(".shopify-section, section");
+    if (prodSection && prodSection.parentNode && (root.offsetWidth < 720 || root.closest("[class*='product']"))) {
+      prodSection.parentNode.insertBefore(root, prodSection.nextSibling);
     }
     var dataEl = root.querySelector("[data-fitsize-data]");
     if (!dataEl) return;
