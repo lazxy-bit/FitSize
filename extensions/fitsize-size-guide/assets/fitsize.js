@@ -122,20 +122,32 @@
       cmB.addEventListener("click", function () { setUnit("CM"); });
       inB.addEventListener("click", function () { setUnit("IN"); });
       var kids = [
-        el("div", { class: "fitsize-head" }, [el("h2", { class: "fitsize-title", id: "fs-title", text: chart.name }), close]),
+        el("div", { class: "fitsize-head" }, [
+          el("div", {}, [
+            el("p", { class: "fitsize-eyebrow", text: "FitSize \u00b7 Size Chart" }),
+            el("h2", { class: "fitsize-title", id: "fs-title", text: chart.name })
+          ]),
+          close
+        ]),
         el("div", { class: "fitsize-unit", role: "group", "aria-label": "Measurement unit" }, [cmB, inB]),
         el("div", { class: "fitsize-tablewrap" }, [table])
       ];
       if (chart.howToMeasure) {
-        var sec = el("div", { class: "fitsize-section" }, [el("h3", { text: "How to measure" })]);
-        chart.howToMeasure.split("\n").forEach(function (l) { if (l.trim()) sec.appendChild(el("p", { text: l })); });
+        var illo = el("div", { class: "fitsize-measure-illo", "aria-hidden": "true" });
+        illo.innerHTML = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8h18v8H3zM7 8v4M11 8v3M15 8v4M19 8v3"/></svg>';
+        var stepsWrap = el("div", {});
+        chart.howToMeasure.split("\n").forEach(function (l) { if (l.trim()) stepsWrap.appendChild(el("p", { text: l })); });
+        var sec = el("div", { class: "fitsize-section" }, [
+          el("h3", { text: "How to measure" }),
+          el("div", { class: "fitsize-measure-grid" }, [illo, stepsWrap])
+        ]);
         kids.push(sec);
       }
       kids.push(recommendUI());
       var modal = el("div", { class: "fitsize-modal", role: "dialog", "aria-modal": "true", "aria-labelledby": "fs-title" }, kids);
-      modal.style.setProperty("--fs-head-bg", st.headerBg || "#111");
-      modal.style.setProperty("--fs-head-text", st.headerText || "#fff");
-      modal.style.setProperty("--fs-accent", st.accent || "#111");
+      modal.style.setProperty("--fs-head-bg", st.headerBg || "#29251f");
+      modal.style.setProperty("--fs-head-text", st.headerText || "#f8f5ef");
+      modal.style.setProperty("--fs-accent", st.accent || "#9f252d");
       var font = FONTS[st.font] || FONTS[cfg.font] || "inherit";
       modal.style.setProperty("--fs-font", font);
       overlay = el("div", { class: "fitsize-overlay" }, [modal]);
