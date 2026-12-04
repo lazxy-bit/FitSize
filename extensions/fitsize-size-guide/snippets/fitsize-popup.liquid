@@ -1,25 +1,31 @@
-{%- comment -%} Renders the Editorial Size Chart trigger + chart data for the current product. Nothing renders when the product has no active chart. {%- endcomment -%}
+{%- comment -%} Renders the inline Editorial Fit & Measurements section directly on the product page. Nothing renders when no active chart is assigned. {%- endcomment -%}
 {%- assign fs_chart = product.metafields['$app:fitsize'].chart.value -%}
 {%- if fs_chart != blank -%}
   {{ 'fitsize.css' | asset_url | stylesheet_tag }}
-  {%- assign fs_btn_text = fs_chart.settings.buttonText | default: 'Size Chart' -%}
-  {%- if fs_btn_text == 'Size Guide' -%}
-    {%- assign fs_btn_text = 'Size Chart' -%}
-  {%- endif -%}
-  <div class="fitsize-root" data-fitsize data-mode="{{ mode }}" data-position="{{ position | escape }}"
-       data-product-id="{{ product.id }}" data-track-url="{{ routes.root_url | append: 'apps/fitsize/track' }}"
-       style="--fs-btn: {{ fs_chart.settings.buttonColor | default: '#9F252D' | escape }};">
-    <button type="button"
-            class="fitsize-btn fitsize-btn--editorial {% if full_width %}fitsize-btn--full fitsize-btn--outlined{% endif %}"
-            data-fitsize-open
-            aria-haspopup="dialog">
-      <svg class="fitsize-btn-ruler" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-        <path d="M3 8h18v8H3zM7 8v4M11 8v3M15 8v4M19 8v3" />
-      </svg>
-      <span class="fitsize-btn-label">{{ fs_btn_text | escape }}</span>
-      <span class="fitsize-btn-arrow" aria-hidden="true">→</span>
-    </button>
+  <section class="fitsize-inline-section"
+           data-fitsize
+           data-product-id="{{ product.id }}"
+           data-track-url="{{ routes.root_url | append: 'apps/fitsize/track' }}"
+           aria-label="Fit and Measurements">
+    <div class="fitsize-inline-head">
+      <p class="fitsize-inline-eyebrow">FIT &amp; MEASUREMENTS</p>
+      <h2 class="fitsize-inline-title">Find your perfect fit.</h2>
+      <p class="fitsize-inline-desc">
+        Garment measurements for {{ fs_chart.name | escape }}. Toggle between centimeters and inches below.
+      </p>
+    </div>
+
+    <div class="fitsize-inline-toolbar">
+      <h3 class="fitsize-inline-chart-heading">Size Chart</h3>
+      <div class="fitsize-unit" role="group" aria-label="Measurement unit" data-fitsize-units></div>
+    </div>
+
+    <div class="fitsize-tablewrap" data-fitsize-tablewrap></div>
+
+    <div class="fitsize-how-section" data-fitsize-how></div>
+    <div data-fitsize-rec></div>
+
     <script type="application/json" data-fitsize-data>{{ fs_chart | json }}</script>
-  </div>
+  </section>
   <script src="{{ 'fitsize.js' | asset_url }}" defer></script>
 {%- endif -%}
