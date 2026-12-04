@@ -355,67 +355,7 @@ export default function Overview() {
           </div>
         </section>
 
-        {/* 5. Performance */}
-        <section aria-label="Performance">
-          <div className="fs-ov-section-head">
-            <h2 className="fs-ov-section-title">Performance</h2>
-            <Link to="/app/analytics" className="fs-ov-section-link">
-              Full Analytics →
-            </Link>
-          </div>
-
-          <div className="fs-ov-panel">
-              <h3 className="fs-ov-mini-heading">Size chart views over time (last 14 days)</h3>
-              <div className="fs-ov-bars">
-                {daily.map((d) => (
-                  <div key={d.date} className="fs-ov-bar-col" title={`${d.date}: ${d.views} views`}>
-                    <div
-                      className={`fs-ov-bar${d.views === 0 ? " fs-ov-bar--empty" : ""}`}
-                      style={{ height: `${Math.max(4, Math.round((d.views / maxDaily) * 100))}%` }}
-                    />
-                  </div>
-                ))}
-              </div>
-
-              <div className="fs-ov-subgrid">
-                <div>
-                  <h4 className="fs-ov-mini-heading">Most Viewed Charts</h4>
-                  {mostViewedCharts.length === 0 ? (
-                    <p className="fs-ov-muted">No charts created yet.</p>
-                  ) : (
-                    <div className="fs-ov-list">
-                      {mostViewedCharts.map((c) => (
-                        <div key={c.id} className="fs-ov-list-row">
-                          <Link to={`/app/charts/${c.id}`} className="fs-ov-list-link">
-                            {c.name}
-                          </Link>
-                          <span className="fs-ov-muted">{c.views} views</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <h4 className="fs-ov-mini-heading">Product Performance</h4>
-                  {productPerformance.length === 0 ? (
-                    <p className="fs-ov-muted">No product-level views recorded yet.</p>
-                  ) : (
-                    <div className="fs-ov-list">
-                      {productPerformance.map((p) => (
-                        <div key={p.productId} className="fs-ov-list-row">
-                          <span>{p.title}</span>
-                          <span className="fs-ov-muted">{p.views} views</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-        </section>
-
-        {/* 6. Recent Size Charts */}
+        {/* 5. Recent Size Charts */}
         <section aria-label="Recent Size Charts">
           <div className="fs-ov-section-head">
             <h2 className="fs-ov-section-title">Recent Size Charts</h2>
