@@ -7,25 +7,97 @@ export default function ChartPreview({ chart }) {
   useEffect(() => setViewUnit(chart.unit), [chart.unit]);
 
   return (
-    <s-stack gap="base">
-      <s-stack direction="inline" gap="small-200">
-        <s-button variant={device === "desktop" ? "primary" : "secondary"} onClick={() => setDevice("desktop")}>Desktop</s-button>
-        <s-button variant={device === "mobile" ? "primary" : "secondary"} onClick={() => setDevice("mobile")}>Mobile</s-button>
-        <s-button variant={viewUnit === "CM" ? "primary" : "secondary"} onClick={() => setViewUnit("CM")}>CM</s-button>
-        <s-button variant={viewUnit === "IN" ? "primary" : "secondary"} onClick={() => setViewUnit("IN")}>IN</s-button>
-      </s-stack>
-      <div style={{ background: "#f1f2f3", padding: 16, borderRadius: 12, display: "flex", justifyContent: "center" }}>
-        <div style={{ background: "#fff", borderRadius: 12, padding: 16, width: device === "mobile" ? 340 : "100%", maxWidth: "100%", boxShadow: "0 8px 24px rgba(0,0,0,.12)" }}>
-          <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 12 }}>{chart.name || "Size guide"}</div>
-          <ChartTable columns={chart.columns} rows={chart.rows} style={chart.style} unit={chart.unit} viewUnit={viewUnit} />
+    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div className="fs-toolbar">
+        <div className="fs-filter-pills">
+          <button
+            type="button"
+            className={`fs-pill ${device === "desktop" ? "fs-pill--active" : ""}`}
+            onClick={() => setDevice("desktop")}
+          >
+            Desktop
+          </button>
+          <button
+            type="button"
+            className={`fs-pill ${device === "mobile" ? "fs-pill--active" : ""}`}
+            onClick={() => setDevice("mobile")}
+          >
+            Mobile
+          </button>
+        </div>
+        <div className="fs-filter-pills">
+          <button
+            type="button"
+            className={`fs-pill ${viewUnit === "CM" ? "fs-pill--active" : ""}`}
+            onClick={() => setViewUnit("CM")}
+          >
+            CM
+          </button>
+          <button
+            type="button"
+            className={`fs-pill ${viewUnit === "IN" ? "fs-pill--active" : ""}`}
+            onClick={() => setViewUnit("IN")}
+          >
+            IN
+          </button>
+        </div>
+      </div>
+
+      <div
+        style={{
+          background: "#ede5d8",
+          padding: 20,
+          borderRadius: 6,
+          display: "flex",
+          justifyContent: "center",
+          border: "1px solid rgba(180, 155, 123, 0.45)",
+        }}
+      >
+        <div
+          style={{
+            background: "#fff",
+            borderRadius: 6,
+            padding: 20,
+            width: device === "mobile" ? 340 : "100%",
+            maxWidth: "100%",
+            boxShadow: "0 12px 28px rgba(41, 37, 31, 0.1)",
+          }}
+        >
+          <div
+            style={{
+              fontFamily: '"Cormorant Garamond", Georgia, serif',
+              fontWeight: 600,
+              fontSize: 22,
+              marginBottom: 14,
+              color: "#29251f",
+            }}
+          >
+            {chart.name || "Size Guide"}
+          </div>
+          <ChartTable
+            columns={chart.columns}
+            rows={chart.rows}
+            style={chart.style}
+            unit={chart.unit}
+            viewUnit={viewUnit}
+          />
           {chart.howToMeasure ? (
-            <div style={{ marginTop: 16 }}>
-              <div style={{ fontWeight: 600, marginBottom: 6 }}>How to measure</div>
-              {chart.howToMeasure.split("\n").filter(Boolean).map((l, i) => <p key={i} style={{ margin: "0 0 6px", fontSize: 14 }}>{l}</p>)}
+            <div style={{ marginTop: 16, paddingTop: 12, borderTop: "1px solid rgba(41,37,31,0.1)" }}>
+              <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6, color: "#29251f" }}>
+                How to measure
+              </div>
+              {chart.howToMeasure
+                .split("\n")
+                .filter(Boolean)
+                .map((l, i) => (
+                  <p key={i} style={{ margin: "0 0 6px", fontSize: 13, color: "#5c5449" }}>
+                    {l}
+                  </p>
+                ))}
             </div>
           ) : null}
         </div>
       </div>
-    </s-stack>
+    </div>
   );
 }

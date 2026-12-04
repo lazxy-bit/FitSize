@@ -1,4 +1,4 @@
-import { Form, useLoaderData } from "react-router";
+import { Form, Link, useLoaderData } from "react-router";
 import { getContext } from "../utils/context.server";
 import { isTestBilling } from "../utils/billing.server";
 import { BILLING_PLAN_NAMES, PLANS } from "../utils/plans";
@@ -16,7 +16,7 @@ export const action = async ({ request }) => {
     const target = String(form.get("plan"));
     if (!["BASIC", "PRO"].includes(target)) return { error: "Invalid plan." };
     if (target === plan) return null;
-    await billing.request({ plan: BILLING_PLAN_NAMES[target], isTest }); // throws a redirect to Shopify's approval page
+    await billing.request({ plan: BILLING_PLAN_NAMES[target], isTest });
   }
   if (form.get("intent") === "cancel") {
     const { appSubscriptions } = await billing.check({ plans: Object.values(BILLING_PLAN_NAMES), isTest });
@@ -27,29 +27,75 @@ export const action = async ({ request }) => {
 
 export default function Pricing() {
   const { plan } = useLoaderData();
+
   return (
-    <s-page heading="Pricing &amp; Plans">
-      <s-grid gridTemplateColumns="repeat(auto-fit, minmax(260px, 1fr))" gap="base">
-        {Object.values(PLANS).map((p) => (
-          <s-section key={p.key}>
-            <s-stack gap="base">
-              <s-stack direction="inline" gap="small-200" alignItems="center" justifyContent="space-between">
-                <s-heading>{p.label}</s-heading>
-                {plan === p.key ? <s-badge tone="success">Current plan</s-badge> : null}
-              </s-stack>
-              <s-heading>{p.price === 0 ? "Free" : `$${p.price} / month`}</s-heading>
-              <s-stack gap="small-200">{p.features.map((f) => <s-text key={f}>✓ {f}</s-text>)}</s-stack>
-              {p.key === "FREE" ? (
-                plan !== "FREE" ? <Form method="post"><input type="hidden" name="intent" value="cancel" /><s-button type="submit">Downgrade to Free</s-button></Form> : null
-              ) : plan === p.key ? null : (
-                <Form method="post"><input type="hidden" name="intent" value="subscribe" /><input type="hidden" name="plan" value={p.key} />
-                  <s-button type="submit" variant="primary">{plan === "PRO" ? "Switch to Basic" : `Upgrade to ${p.label}`}</s-button></Form>
-              )}
-            </s-stack>
-          </s-section>
-        ))}
-      </s-grid>
-      <s-section><s-text color="subdued">Charges are billed through Shopify. If a downgrade leaves you over your plan’s active chart limit, your oldest charts stay active and the rest become drafts.</s-text></s-section>
-    </s-page>
+    <div className="fs-page-wrap">
+      <div className="fs-page-container">
+        <header className="fs-page-header">
+          <div>
+            <p className="fs-eyebrow">
+              <Link to="/app/settings" className="fs-link" style={{ fontSize: 11, letterSpacing: "0.18em" }}>
+                ← SETTINGS
+              </Link>
+            </p>
+            <h1 className="fs-page-title">Pricing &amp; Plans</h1>
+            <p className="fs-page-subtitle">
+              Choose the FitSize plan that fits your catalog. Billed securely through Shopify.
+            </p>
+          </div>
+        </header>
+
+        <div className="fs-grid-3">
+          {Object.values(PLANS).map((p) => {
+            const isCurrent = plan === p.key;
+            return (
+              <section
+                key={p.key}
+                className={`fs-card ${isCurrent ? "fs-card--ivory" : ""}`}
+                style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 18 }}
+              >
+                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                  <div className="fs-toolbar">
+                    <h2 className="fs-card-title" style={{ marginBottom: 0 }}>{p.label}</h2>
+                    {isCurrent ? <span className="fs-badge fs-badge--active">Current Plan</span> : null}
+                  </div>
+                  <div style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontSize: 38, fontWeight: 500 }}>
+                    {p.price === 0 ? "Free" : `$${p.price} / mo`}
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 14 }}>
+                    {p.features.map((f) => (
+                      <span key={f}>✓ {f}</span>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  {p.key === "FREE" ? (
+                    plan !== "FREE" ? (
+                      <Form method="post">
+                        <input type="hidden" name="intent" value="cancel" />
+                        <button type="submit" className="fs-btn">Downgrade to Free</button>
+                      </Form>
+                    ) : null
+                  ) : isCurrent ? null : (
+                    <Form method="post">
+                      <input type="hidden" name="intent" value="subscribe" />
+                      <input type="hidden" name="plan" value={p.key} />
+                      <button type="submit" className="fs-btn fs-btn--primary">
+                        {plan === "PRO" ? "Switch to Basic" : `Upgrade to ${p.label}`}
+                      </button>
+                    </Form>
+                  )}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+
+        <p className="fs-muted" style={{ margin: 0 }}>
+          Charges are billed through Shopify. If a downgrade leaves you over your plan&apos;s active chart limit, your oldest charts stay active and the rest become drafts.
+        </p>
+      </div>
+    </div>
   );
 }

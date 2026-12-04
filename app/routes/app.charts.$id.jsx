@@ -40,16 +40,14 @@ export default function ChartPage() {
     if (params.get("saved")) shopify.toast.show("Size chart saved");
   }, [params]);
   return (
-    <s-page heading={isNew ? "Create size chart" : chart.name || "Edit size chart"}>
-      <s-link slot="breadcrumb-actions" href="/app/charts">My Size Charts</s-link>
-      <ChartEditor
-        key={chart.id || "new"}
-        initial={chart}
-        plan={plan}
-        errors={fetcher.data?.errors}
-        saving={fetcher.state !== "idle"}
-        onSave={(c) => fetcher.submit({ payload: JSON.stringify(c) }, { method: "post" })}
-      />
-    </s-page>
+    <ChartEditor
+      key={chart.id || "new"}
+      initial={chart}
+      isNew={isNew}
+      plan={plan}
+      errors={fetcher.data?.errors}
+      saving={fetcher.state !== "idle"}
+      onSave={(c) => fetcher.submit({ payload: JSON.stringify(c) }, { method: "post" })}
+    />
   );
 }

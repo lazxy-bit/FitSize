@@ -1,4 +1,4 @@
-import { useLoaderData } from "react-router";
+import { Link, useLoaderData } from "react-router";
 import { getContext } from "../utils/context.server";
 import { PLANS } from "../utils/plans";
 import { TEMPLATES } from "../utils/templates";
@@ -12,33 +12,65 @@ export const loader = async ({ request }) => {
 export default function Templates() {
   const { plan } = useLoaderData();
   const unlocked = PLANS[plan].allTemplates;
+
   return (
-    <s-page heading="Templates">
-      {!unlocked ? (
-        <s-banner tone="info" heading="Pro templates need a paid plan">
-          Kids, Bra and Ring templates are included in the Basic and Pro plans. <s-link href="/app/pricing">View plans</s-link>
-        </s-banner>
-      ) : null}
-      <s-grid gridTemplateColumns="repeat(auto-fit, minmax(340px, 1fr))" gap="base">
-        {TEMPLATES.map((t) => {
-          const locked = t.tier === "PRO" && !unlocked;
-          return (
-            <s-section key={t.key}>
-              <s-stack gap="base">
-                <s-stack direction="inline" gap="small-200" alignItems="center" justifyContent="space-between">
-                  <s-heading>{t.name}</s-heading>
-                  <s-badge tone={t.tier === "FREE" ? "success" : "attention"}>{t.tier === "FREE" ? "Free" : "Pro"}</s-badge>
-                </s-stack>
-                <s-text color="subdued">{t.description}</s-text>
+    <div className="fs-page-wrap">
+      <div className="fs-page-container">
+        <header className="fs-page-header">
+          <div>
+            <p className="fs-eyebrow">FitSize · Curated Presets</p>
+            <h1 className="fs-page-title">Templates</h1>
+            <p className="fs-page-subtitle">
+              Start with an editorial size chart tailored to your garment category.
+            </p>
+          </div>
+          <div className="fs-header-actions">
+            <Link to="/app/charts/new" className="fs-btn fs-btn--primary">
+              Start from Scratch
+            </Link>
+          </div>
+        </header>
+
+        {!unlocked ? (
+          <div className="fs-banner">
+            <span>
+              <strong>Pro Templates:</strong> Kids, Bra, and Ring templates are included on the Basic and Pro plans.
+            </span>
+            <Link to="/app/pricing" className="fs-btn fs-btn--primary fs-btn--sm">
+              View Plans
+            </Link>
+          </div>
+        ) : null}
+
+        <div className="fs-grid-2">
+          {TEMPLATES.map((t) => {
+            const locked = t.tier === "PRO" && !unlocked;
+            return (
+              <section key={t.key} className="fs-card" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                <div className="fs-toolbar">
+                  <h2 className="fs-card-title" style={{ marginBottom: 0 }}>{t.name}</h2>
+                  <span className={`fs-badge ${t.tier === "FREE" ? "fs-badge--active" : "fs-badge--pro"}`}>
+                    {t.tier === "FREE" ? "Free" : "Pro"}
+                  </span>
+                </div>
+                <p className="fs-muted" style={{ margin: 0 }}>{t.description}</p>
                 <ChartTable columns={t.columns} rows={t.rows.slice(0, 3)} style={null} unit={t.unit} viewUnit={t.unit} />
-                {locked
-                  ? <s-button href="/app/pricing">Upgrade to use</s-button>
-                  : <s-button variant="primary" href={`/app/charts/new?template=${t.key}`}>Use template</s-button>}
-              </s-stack>
-            </s-section>
-          );
-        })}
-      </s-grid>
-    </s-page>
+                <div>
+                  {locked ? (
+                    <Link to="/app/pricing" className="fs-btn fs-btn--sm">
+                      Upgrade to Use
+                    </Link>
+                  ) : (
+                    <Link to={`/app/charts/new?template=${t.key}`} className="fs-btn fs-btn--primary fs-btn--sm">
+                      Use Template
+                    </Link>
+                  )}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 }

@@ -355,17 +355,16 @@ export default function Overview() {
           </div>
         </section>
 
-        {/* 5. Performance & Recent Activity */}
-        <section aria-label="Performance and Activity">
+        {/* 5. Performance */}
+        <section aria-label="Performance">
           <div className="fs-ov-section-head">
-            <h2 className="fs-ov-section-title">Performance &amp; Activity</h2>
+            <h2 className="fs-ov-section-title">Performance</h2>
             <Link to="/app/analytics" className="fs-ov-section-link">
               Full Analytics →
             </Link>
           </div>
 
-          <div className="fs-ov-perf-grid">
-            <div className="fs-ov-panel">
+          <div className="fs-ov-panel">
               <h3 className="fs-ov-mini-heading">Size chart views over time (last 14 days)</h3>
               <div className="fs-ov-bars">
                 {daily.map((d) => (
@@ -414,25 +413,6 @@ export default function Overview() {
                 </div>
               </div>
             </div>
-
-            <div className="fs-ov-panel">
-              <h3 className="fs-ov-mini-heading">Recent Activity</h3>
-              {recentActivity.length === 0 ? (
-                <p className="fs-ov-muted">Activity will appear here as you create charts and assign products.</p>
-              ) : (
-                <div className="fs-ov-list">
-                  {recentActivity.map((item) => (
-                    <div key={item.id} className="fs-ov-list-row">
-                      <Link to={item.href} className="fs-ov-list-link">
-                        {item.text}
-                      </Link>
-                      <span className="fs-ov-muted">{formatDate(item.date)}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
         </section>
 
         {/* 6. Recent Size Charts */}
