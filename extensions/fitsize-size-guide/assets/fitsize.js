@@ -140,16 +140,28 @@
       }
       var illo = el("div", { class: "fitsize-how-illo", "aria-hidden": "true" });
       illo.innerHTML =
-        '<svg width="64" height="84" viewBox="0 0 64 84" fill="none" stroke="currentColor" stroke-width="1.6">' +
-        '<path d="M22 10c0-3 4-5 10-5s10 2 10 5l8 12-7 8v44H21V30l-7-8 8-12z"/>' +
-        '<path d="M21 34h22M21 48h22M21 62h22" stroke-dasharray="3 3"/>' +
+        '<svg width="150" height="135" viewBox="0 0 160 140" fill="none">' +
+        '<path d="M58 14L40 24L22 84L36 88L48 48V126H112V48L124 88L138 84L120 24L102 14C96 22 64 22 58 14Z" stroke="#29251F" stroke-width="1.4" fill="#FFFFFF"/>' +
+        '<path d="M58 14L80 24L102 14M80 24V126" stroke="#29251F" stroke-width="1.1"/>' +
+        '<path d="M48 54H112" stroke="#900B32" stroke-width="1.3" stroke-dasharray="3 3"/>' +
+        '<circle cx="80" cy="54" r="8" fill="#900B32"/><text x="80" y="58" text-anchor="middle" fill="#F8F5EF" font-size="10" font-weight="600">1</text>' +
+        '<path d="M48 84H112" stroke="#900B32" stroke-width="1.3" stroke-dasharray="3 3"/>' +
+        '<circle cx="80" cy="84" r="8" fill="#900B32"/><text x="80" y="88" text-anchor="middle" fill="#F8F5EF" font-size="10" font-weight="600">2</text>' +
+        '<path d="M126 26V124" stroke="#900B32" stroke-width="1.3" stroke-dasharray="3 3"/>' +
+        '<circle cx="138" cy="76" r="8" fill="#900B32"/><text x="138" y="80" text-anchor="middle" fill="#F8F5EF" font-size="10" font-weight="600">3</text>' +
         "</svg>";
-      var ol = el("ol", { class: "fitsize-how-list" }, lines.map(function (l) {
-        return el("li", { text: l });
+      var ol = el("ol", { class: "fitsize-how-list" }, lines.map(function (l, idx) {
+        return el("li", { class: "fitsize-how-item" }, [
+          el("span", { class: "fitsize-how-num", text: String(idx + 1) }),
+          el("span", { text: l }),
+        ]);
       }));
       howWrap.replaceChildren(
-        el("h3", { class: "fitsize-how-heading", text: "How to Measure" }),
-        el("div", { class: "fitsize-how-grid" }, [illo, ol]),
+        el("div", { class: "fitsize-how-grid" }, [
+          el("h3", { class: "fitsize-how-heading", text: "How to Measure" }),
+          illo,
+          ol,
+        ]),
       );
     }
 
