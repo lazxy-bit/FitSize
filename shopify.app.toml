@@ -2,7 +2,7 @@
 
 client_id = "1dff480c79e9b785c87db5659795fb7e"
 name = "fitsize"
-application_url = "https://example.com"
+application_url = "https://fit-size-eta.vercel.app"
 embedded = true
 
 [access_scopes]
@@ -56,8 +56,7 @@ api_version = "2026-10"
   query_filter = "product.status:'ACTIVE'"
 
 [auth]
-redirect_urls = [ "https://example.com/api/auth" ]
+redirect_urls = [ "https://fit-size-eta.vercel.app/auth/callback", "https://fit-size-eta.vercel.app/api/auth" ]
 
 [build]
-include_config_on_deploy = true
 automatically_update_urls_on_dev = true
