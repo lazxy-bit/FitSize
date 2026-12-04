@@ -141,9 +141,6 @@ export default function Settings() {
                 <a href={editor} target="_blank" rel="noreferrer" className="fs-btn fs-btn--sm">
                   Open Theme Editor
                 </a>
-                <Link to="/app/help" className="fs-btn fs-btn--sm">
-                  Help &amp; Support
-                </Link>
               </div>
             </section>
 
