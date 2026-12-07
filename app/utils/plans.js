@@ -15,6 +15,6 @@ export const PLANS = {
   PRO: {
     key: "PRO", label: "Pro", price: 19, maxActiveCharts: null, // null = unlimited
     allTemplates: true, customization: true, recommendations: true, advancedAnalytics: true,
-    features: ["Unlimited size charts", "All 6 templates and customization", "Smart size recommendations", "Advanced analytics"],
+    features: ["Unlimited size charts", "All templates + Pet & animal charts", "Smart size recommendations", "Advanced analytics"],
   },
 };

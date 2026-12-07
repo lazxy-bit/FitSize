@@ -1,6 +1,6 @@
 // Starter templates. Values are generic industry-style references: merchants must
 // verify them against their own brand's sizing before publishing.
-export const CATEGORIES = ["MENS", "WOMENS", "SHOES", "KIDS", "BRA", "RING", "CUSTOM"];
+export const CATEGORIES = ["MENS", "WOMENS", "SHOES", "KIDS", "BRA", "RING", "ACCESSORIES", "PETS", "CUSTOM"];
 
 const make = (key, name, category, tier, description, cols, data, howToMeasure) => ({
   key, name, category, tier, description, unit: "CM", howToMeasure,
@@ -40,6 +40,20 @@ export const TEMPLATES = [
     [["us", "US", "size"], ["uk", "UK", "size"], ["eu", "EU", "size"], ["dia", "Inner diameter", "measure"], ["circ", "Circumference", "measure"]],
     [["5", "J 1/2", "49", "1.57", "4.93"], ["6", "L 1/2", "52", "1.65", "5.18"], ["7", "N 1/2", "54", "1.73", "5.44"], ["8", "P 1/2", "57", "1.81", "5.7"], ["9", "R 1/2", "59", "1.89", "5.95"], ["10", "T 1/2", "62", "1.98", "6.21"]],
     "Wrap a thin strip of paper or string around the base of your finger.\nMark where it overlaps and measure the length: that is your circumference.\nMeasure at the end of the day and avoid cold hands, which shrink fingers."),
+  make("dog_clothing", "Dog clothing", "PETS", "PRO", "Coats, sweaters and vests by neck, chest, back length and weight.",
+    [["size", "Size", "size"], ["neck", "Neck", "measure"], ["chest", "Chest", "measure"], ["back", "Back length", "measure"], ["weight", "Weight (kg)", "size"]],
+    [["XS", "20-24", "30-35", "20-25", "1.5-3"], ["S", "24-28", "35-42", "25-30", "3-5"], ["M", "28-34", "42-50", "30-38", "5-10"],
+     ["L", "34-42", "50-62", "38-48", "10-20"], ["XL", "42-52", "62-76", "48-60", "20-35"]],
+    "Neck: measure loosely around the base of your dog's neck where a collar sits.\nChest: measure around the widest part of the ribcage behind the front legs.\nBack length: measure from the base of the neck to the base of the tail."),
+  make("cat_clothing", "Cat clothing", "PETS", "PRO", "Sweaters and recovery suits by neck, chest, body length and weight.",
+    [["size", "Size", "size"], ["neck", "Neck", "measure"], ["chest", "Chest", "measure"], ["body", "Body length", "measure"], ["weight", "Weight (kg)", "size"]],
+    [["XS", "16-19", "24-28", "22-26", "1.5-2.5"], ["S", "19-22", "28-33", "26-30", "2.5-4"], ["M", "22-26", "33-38", "30-35", "4-5.5"],
+     ["L", "26-30", "38-44", "35-40", "5.5-7.5"]],
+    "Neck: measure gently around the base of your cat's neck, leaving room for two fingers.\nChest: measure around the widest part of the ribcage.\nBody length: measure from the collar line to the base of the tail."),
+  make("pet_collars", "Pet collars & harnesses", "PETS", "PRO", "Adjustable collars and harnesses for dogs, cats and small pets.",
+    [["size", "Size", "size"], ["neck", "Neck", "measure"], ["chest", "Chest girth", "measure"], ["width", "Strap width", "measure"]],
+    [["XS", "20-26", "28-36", "1.5"], ["S", "26-34", "36-46", "2.0"], ["M", "34-44", "46-60", "2.5"], ["L", "44-56", "60-78", "2.5"]],
+    "Neck: measure where the collar rests and allow two fingers of breathing room.\nChest girth: measure around the deepest part of the chest behind the front legs."),
 ];
 
 export const getTemplate = (key) => TEMPLATES.find((t) => t.key === key) || null;

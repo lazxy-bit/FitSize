@@ -7,9 +7,25 @@ import { DEFAULT_STYLE, FONT_LABELS, TABLE_STYLES } from "../utils/style";
 
 const uid = (p) => p + Math.random().toString(36).slice(2, 8).replace(/[^a-z0-9]/g, "0");
 
+const AUDIENCES = [
+  { key: "MENS", label: "Men", hint: "Chest, Waist, Hips, Length" },
+  { key: "WOMENS", label: "Women", hint: "Bust, Waist, Hips, Bra" },
+  { key: "KIDS", label: "Kids", hint: "Age, Height, Chest, Waist" },
+  { key: "SHOES", label: "Shoes", hint: "Foot Length, US, UK, EU" },
+  { key: "ACCESSORIES", label: "Accessories", hint: "Rings, Belts, Hats" },
+  { key: "PETS", label: "Pets & Animals", hint: "Dogs, Cats, Collars & Harnesses" },
+];
+
+const PET_SUBCATEGORIES = [
+  { key: "dog_clothing", label: "Dogs", hint: "Neck, Chest, Back Length, Weight" },
+  { key: "cat_clothing", label: "Cats", hint: "Neck, Chest, Body Length, Weight" },
+  { key: "pet_collars", label: "Other Animals / Collars", hint: "Neck, Chest Girth, Strap Width" },
+];
+
 export default function ChartEditor({ initial, isNew, plan, errors, saving, onSave }) {
   const caps = PLANS[plan];
   const [chart, setChart] = useState({ ...initial, style: { ...DEFAULT_STYLE, ...(initial.style || {}) } });
+  const [audience, setAudience] = useState(initial.category && initial.category !== "CUSTOM" ? initial.category : "");
   const set = (patch) => setChart((c) => ({ ...c, ...patch }));
   const setStyle = (patch) => setChart((c) => ({ ...c, style: { ...c.style, ...patch } }));
 
@@ -120,42 +136,93 @@ export default function ChartEditor({ initial, isNew, plan, errors, saving, onSa
         ) : null}
 
         {isNew ? (
-          <section className="fs-card fs-card--ivory">
-            <div className="fs-toolbar" style={{ marginBottom: 12 }}>
-              <div>
-                <h2 className="fs-card-title" style={{ marginBottom: 4 }}>Start from a Template</h2>
-                <p className="fs-muted" style={{ margin: 0 }}>
-                  Choose an editorial preset or start with a blank custom chart.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="fs-btn fs-btn--sm"
-                onClick={() => setChart({ ...blankChart(chart.unit), style: { ...DEFAULT_STYLE } })}
-              >
-                Custom Chart
-              </button>
-            </div>
-            <div className="fs-filter-pills">
-              {TEMPLATES.map((t) => {
-                const locked = t.tier === "PRO" && !caps.allTemplates;
-                return locked ? (
-                  <Link key={t.key} to="/app/pricing" className="fs-pill" style={{ textDecoration: "none" }}>
-                    {t.name} · Pro
-                  </Link>
-                ) : (
+          <>
+            <section className="fs-card">
+              <h2 className="fs-card-title" style={{ marginBottom: 4 }}>
+                Who are you creating this size chart for?
+              </h2>
+              <p className="fs-muted" style={{ margin: "0 0 14px" }}>
+                Select an audience to tailor your category and recommended templates.
+              </p>
+              <div className="fs-filter-pills">
+                {AUDIENCES.map((a) => (
                   <button
-                    key={t.key}
+                    key={a.key}
                     type="button"
-                    className={`fs-pill ${chart.templateKey === t.key ? "fs-pill--active" : ""}`}
-                    onClick={() => applyTemplate(t)}
+                    className={`fs-pill ${audience === a.key ? "fs-pill--active" : ""}`}
+                    onClick={() => {
+                      setAudience(a.key);
+                      set({ category: a.key });
+                    }}
                   >
-                    {t.name}
+                    {a.label}
                   </button>
-                );
-              })}
-            </div>
-          </section>
+                ))}
+              </div>
+              {audience === "PETS" ? (
+                <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid rgba(41,37,31,0.1)" }}>
+                  <div className="fs-field-label" style={{ marginBottom: 8 }}>Pet Subcategory (Pro)</div>
+                  <div className="fs-filter-pills">
+                    {PET_SUBCATEGORIES.map((sub) => {
+                      const tpl = TEMPLATES.find((t) => t.key === sub.key);
+                      const locked = !caps.allTemplates;
+                      return locked ? (
+                        <Link key={sub.key} to="/app/pricing" className="fs-pill" style={{ textDecoration: "none" }}>
+                          {sub.label} · Pro
+                        </Link>
+                      ) : (
+                        <button
+                          key={sub.key}
+                          type="button"
+                          className={`fs-pill ${chart.templateKey === sub.key ? "fs-pill--active" : ""}`}
+                          onClick={() => tpl && applyTemplate(tpl)}
+                        >
+                          {sub.label} ({sub.hint})
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+            </section>
+
+            <section className="fs-card fs-card--ivory">
+              <div className="fs-toolbar" style={{ marginBottom: 12 }}>
+                <div>
+                  <h2 className="fs-card-title" style={{ marginBottom: 4 }}>Start from a Template</h2>
+                  <p className="fs-muted" style={{ margin: 0 }}>
+                    Choose an editorial preset or start with a blank custom chart.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="fs-btn fs-btn--sm"
+                  onClick={() => setChart({ ...blankChart(chart.unit), style: { ...DEFAULT_STYLE } })}
+                >
+                  Custom Chart
+                </button>
+              </div>
+              <div className="fs-filter-pills">
+                {TEMPLATES.filter((t) => !audience || audience === "CUSTOM" || t.category === audience || (audience === "ACCESSORIES" && t.category === "RING")).map((t) => {
+                  const locked = t.tier === "PRO" && !caps.allTemplates;
+                  return locked ? (
+                    <Link key={t.key} to="/app/pricing" className="fs-pill" style={{ textDecoration: "none" }}>
+                      {t.name} · Pro
+                    </Link>
+                  ) : (
+                    <button
+                      key={t.key}
+                      type="button"
+                      className={`fs-pill ${chart.templateKey === t.key ? "fs-pill--active" : ""}`}
+                      onClick={() => applyTemplate(t)}
+                    >
+                      {t.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </>
         ) : null}
 
         <div className="fs-grid-2" style={{ alignItems: "start" }}>

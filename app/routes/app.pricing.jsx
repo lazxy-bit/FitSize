@@ -1,7 +1,18 @@
+import { useState } from "react";
 import { Form, Link, useLoaderData } from "react-router";
 import { getContext } from "../utils/context.server";
 import { isTestBilling } from "../utils/billing.server";
 import { BILLING_PLAN_NAMES, PLANS } from "../utils/plans";
+
+const COMPARISON_ROWS = [
+  { feature: "Active Size Charts", free: "1 chart", basic: "10 charts", pro: "Unlimited" },
+  { feature: "Standard Templates (Men, Women, Shoes)", free: "Included", basic: "Included", pro: "Included" },
+  { feature: "Kids, Bra & Ring Templates", free: "—", basic: "Included", pro: "Included" },
+  { feature: "Pets & Animals Size Charts", free: "—", basic: "Included", pro: "Included" },
+  { feature: "Design Studio (Colors, Fonts, Table Styles)", free: "Default", basic: "Included", pro: "Included" },
+  { feature: "Smart Size Recommendations", free: "—", basic: "—", pro: "Included" },
+  { feature: "Advanced Analytics", free: "—", basic: "—", pro: "Included" },
+];
 
 export const loader = async ({ request }) => {
   const { plan } = await getContext(request);
@@ -27,6 +38,7 @@ export const action = async ({ request }) => {
 
 export default function Pricing() {
   const { plan } = useLoaderData();
+  const [interval, setInterval] = useState("monthly");
 
   return (
     <div className="fs-page-wrap">
@@ -42,6 +54,22 @@ export default function Pricing() {
             <p className="fs-page-subtitle">
               Choose the FitSize plan that fits your catalog. Billed securely through Shopify.
             </p>
+          </div>
+          <div className="fs-filter-pills" role="group" aria-label="Billing interval display">
+            <button
+              type="button"
+              className={`fs-pill ${interval === "monthly" ? "fs-pill--active" : ""}`}
+              onClick={() => setInterval("monthly")}
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              className={`fs-pill ${interval === "yearly" ? "fs-pill--active" : ""}`}
+              onClick={() => setInterval("yearly")}
+            >
+              Yearly (12 mo)
+            </button>
           </div>
         </header>
 
@@ -60,7 +88,11 @@ export default function Pricing() {
                     {isCurrent ? <span className="fs-badge fs-badge--active">Current Plan</span> : null}
                   </div>
                   <div style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontSize: 38, fontWeight: 500 }}>
-                    {p.price === 0 ? "Free" : `$${p.price} / mo`}
+                    {p.price === 0
+                      ? "Free"
+                      : interval === "yearly"
+                        ? `$${p.price * 12} / yr`
+                        : `$${p.price} / mo`}
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 14 }}>
                     {p.features.map((f) => (
@@ -92,8 +124,34 @@ export default function Pricing() {
           })}
         </div>
 
+        <section className="fs-table-wrap">
+          <div style={{ padding: "18px 20px 8px" }}>
+            <h2 className="fs-card-title" style={{ marginBottom: 0 }}>Feature Comparison</h2>
+          </div>
+          <table className="fs-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Free</th>
+                <th>Basic</th>
+                <th>Pro</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARISON_ROWS.map((r) => (
+                <tr key={r.feature}>
+                  <td style={{ fontWeight: 500 }}>{r.feature}</td>
+                  <td>{r.free}</td>
+                  <td>{r.basic}</td>
+                  <td>{r.pro}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
         <p className="fs-muted" style={{ margin: 0 }}>
-          Charges are billed through Shopify. If a downgrade leaves you over your plan&apos;s active chart limit, your oldest charts stay active and the rest become drafts.
+          Charges are billed through Shopify every 30 days. If a downgrade leaves you over your plan&apos;s active chart limit, your oldest charts stay active and the rest become drafts.
         </p>
       </div>
     </div>

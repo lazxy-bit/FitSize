@@ -16,8 +16,11 @@ export default function App() {
       <s-app-nav>
         <s-link href="/app">Overview</s-link>
         <s-link href="/app/charts">My Size Charts</s-link>
+        <s-link href="/app/templates">Templates</s-link>
         <s-link href="/app/charts/new">Create Size Chart</s-link>
+        <s-link href="/app/assignments">Product Assignments</s-link>
         <s-link href="/app/settings">Settings</s-link>
+        <s-link href="/app/pricing">Pricing &amp; Plans</s-link>
       </s-app-nav>
       <Outlet />
     </AppProvider>

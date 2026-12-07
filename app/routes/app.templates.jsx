@@ -1,8 +1,20 @@
+import { useState } from "react";
 import { Link, useLoaderData } from "react-router";
 import { getContext } from "../utils/context.server";
 import { PLANS } from "../utils/plans";
 import { TEMPLATES } from "../utils/templates";
 import ChartTable from "../components/ChartTable";
+
+const TEMPLATE_FILTERS = [
+  { key: "ALL", label: "All Templates" },
+  { key: "MENS", label: "Men's Clothing" },
+  { key: "WOMENS", label: "Women's Clothing" },
+  { key: "SHOES", label: "Shoes" },
+  { key: "KIDS", label: "Kids (Pro)" },
+  { key: "BRA", label: "Bra (Pro)" },
+  { key: "RING", label: "Ring (Pro)" },
+  { key: "PETS", label: "Pets & Animals (Pro)" },
+];
 
 export const loader = async ({ request }) => {
   const { plan } = await getContext(request);
@@ -11,7 +23,9 @@ export const loader = async ({ request }) => {
 
 export default function Templates() {
   const { plan } = useLoaderData();
+  const [filter, setFilter] = useState("ALL");
   const unlocked = PLANS[plan].allTemplates;
+  const visible = filter === "ALL" ? TEMPLATES : TEMPLATES.filter((t) => t.category === filter);
 
   return (
     <div className="fs-page-wrap">
@@ -21,12 +35,12 @@ export default function Templates() {
             <p className="fs-eyebrow">FitSize · Curated Presets</p>
             <h1 className="fs-page-title">Templates</h1>
             <p className="fs-page-subtitle">
-              Start with an editorial size chart tailored to your garment category.
+              Start with an editorial size chart tailored to clothing, footwear, accessories, or pets.
             </p>
           </div>
           <div className="fs-header-actions">
             <Link to="/app/charts/new" className="fs-btn fs-btn--primary">
-              Start from Scratch
+              Custom Chart
             </Link>
           </div>
         </header>
@@ -34,7 +48,7 @@ export default function Templates() {
         {!unlocked ? (
           <div className="fs-banner">
             <span>
-              <strong>Pro Templates:</strong> Kids, Bra, and Ring templates are included on the Basic and Pro plans.
+              <strong>Pro Templates:</strong> Kids, Bra, Ring, and Pets &amp; Animals templates are included on paid plans.
             </span>
             <Link to="/app/pricing" className="fs-btn fs-btn--primary fs-btn--sm">
               View Plans
@@ -42,8 +56,21 @@ export default function Templates() {
           </div>
         ) : null}
 
+        <div className="fs-filter-pills" role="group" aria-label="Filter templates by category">
+          {TEMPLATE_FILTERS.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              className={`fs-pill ${filter === f.key ? "fs-pill--active" : ""}`}
+              onClick={() => setFilter(f.key)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
         <div className="fs-grid-2">
-          {TEMPLATES.map((t) => {
+          {visible.map((t) => {
             const locked = t.tier === "PRO" && !unlocked;
             return (
               <section key={t.key} className="fs-card" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
