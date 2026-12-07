@@ -1,6 +1,7 @@
 import db from "../db.server";
-import { PLANS } from "../utils/plans";
+import { canUseCategory, canUseTemplate, PLANS } from "../utils/plans";
 import { DEFAULT_STYLE } from "../utils/style";
+import { getTemplate } from "../utils/templates";
 import { parseChart } from "./serialize.server";
 import { deleteMetafields, resyncChart } from "./storefront.server";
 
@@ -29,6 +30,15 @@ async function checkLimit(shop, plan, excludeId) {
 
 export async function saveChart({ admin, shop, plan, id, data }) {
   const caps = PLANS[plan];
+  if (!canUseCategory(plan, data.category)) {
+    return { ok: false, error: "Pet & animal size charts are available on the Pro plan. Please upgrade." };
+  }
+  if (data.templateKey) {
+    const tpl = getTemplate(data.templateKey);
+    if (tpl && !canUseTemplate(plan, tpl)) {
+      return { ok: false, error: `The ${tpl.name} template requires a ${tpl.tier === "PRO" ? "Pro" : "Basic"} plan.` };
+    }
+  }
   if (!caps.customization) data.style = DEFAULT_STYLE;
   if (!caps.recommendations) data.recommendEnabled = false;
   if (data.status === "ACTIVE") {
@@ -64,9 +74,18 @@ export async function setChartStatus({ admin, shop, plan, id, status }) {
   return { ok: true };
 }
 
-export async function duplicateChart(shop, id) {
+export async function duplicateChart(shop, id, plan = "FREE") {
   const c = await db.sizeChart.findFirst({ where: { id, shop } });
   if (!c) return { ok: false, error: "Chart not found." };
+  if (!canUseCategory(plan, c.category)) {
+    return { ok: false, error: "Upgrade to Pro to duplicate Pet & animal size charts." };
+  }
+  if (c.templateKey) {
+    const tpl = getTemplate(c.templateKey);
+    if (tpl && !canUseTemplate(plan, tpl)) {
+      return { ok: false, error: `Upgrade to ${tpl.tier === "PRO" ? "Pro" : "Basic"} to duplicate this template.` };
+    }
+  }
   const { id: _i, createdAt, updatedAt, ...rest } = c;
   await db.sizeChart.create({ data: { ...rest, name: `${c.name} (copy)`.slice(0, 80), status: "DRAFT" } });
   return { ok: true };

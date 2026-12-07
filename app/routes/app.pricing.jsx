@@ -10,7 +10,7 @@ const COMPARISON_ROWS = [
   { feature: "Active Size Charts", free: "1 chart", basic: "10 charts", pro: "Unlimited" },
   { feature: "Standard Templates (Men, Women, Shoes)", free: "Included", basic: "Included", pro: "Included" },
   { feature: "Kids, Bra & Ring Templates", free: "—", basic: "Included", pro: "Included" },
-  { feature: "Pets & Animals Size Charts", free: "—", basic: "Included", pro: "Included" },
+  { feature: "Pets & Animals Size Charts", free: "—", basic: "—", pro: "Included" },
   { feature: "Design Studio (Colors, Fonts, Table Styles)", free: "Default", basic: "Included", pro: "Included" },
   { feature: "Smart Size Recommendations", free: "—", basic: "—", pro: "Included" },
   { feature: "Advanced Analytics", free: "—", basic: "—", pro: "Included" },

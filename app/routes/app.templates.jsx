@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLoaderData } from "react-router";
 import { getContext } from "../utils/context.server";
-import { PLANS } from "../utils/plans";
+import { canUseTemplate } from "../utils/plans";
 import { TEMPLATES } from "../utils/templates";
 import ChartTable from "../components/ChartTable";
 
@@ -24,7 +24,6 @@ export const loader = async ({ request }) => {
 export default function Templates() {
   const { plan } = useLoaderData();
   const [filter, setFilter] = useState("ALL");
-  const unlocked = PLANS[plan].allTemplates;
   const visible = filter === "ALL" ? TEMPLATES : TEMPLATES.filter((t) => t.category === filter);
 
   return (
@@ -45,10 +44,10 @@ export default function Templates() {
           </div>
         </header>
 
-        {!unlocked ? (
+        {plan !== "PRO" ? (
           <div className="fs-banner">
             <span>
-              <strong>Pro Templates:</strong> Kids, Bra, Ring, and Pets &amp; Animals templates are included on paid plans.
+              <strong>Plan Templates:</strong> Kids, Bra, and Ring require Basic or Pro. Pets &amp; Animals templates require Pro.
             </span>
             <Link to="/app/pricing" className="fs-btn fs-btn--primary fs-btn--sm">
               View Plans
@@ -71,13 +70,14 @@ export default function Templates() {
 
         <div className="fs-grid-2">
           {visible.map((t) => {
-            const locked = t.tier === "PRO" && !unlocked;
+            const locked = !canUseTemplate(plan, t);
+            const tierLabel = t.tier === "FREE" ? "Free" : t.tier === "BASIC" ? "Basic" : "Pro";
             return (
               <section key={t.key} className="fs-card" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 <div className="fs-toolbar">
                   <h2 className="fs-card-title" style={{ marginBottom: 0 }}>{t.name}</h2>
                   <span className={`fs-badge ${t.tier === "FREE" ? "fs-badge--active" : "fs-badge--pro"}`}>
-                    {t.tier === "FREE" ? "Free" : "Pro"}
+                    {tierLabel}
                   </span>
                 </div>
                 <p className="fs-muted" style={{ margin: 0 }}>{t.description}</p>

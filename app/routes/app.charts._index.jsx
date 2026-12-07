@@ -29,7 +29,7 @@ export const action = async ({ request }) => {
   const id = String(form.get("id") || "");
   switch (form.get("intent")) {
     case "duplicate":
-      return duplicateChart(shop, id);
+      return duplicateChart(shop, id, plan);
     case "delete":
       return removeChart({ admin, shop, id });
     case "activate":

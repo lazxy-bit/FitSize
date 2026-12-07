@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import ChartPreview from "./ChartPreview";
-import { PLANS } from "../utils/plans";
+import { canUseTemplate, PLANS } from "../utils/plans";
 import { blankChart, CATEGORIES, TEMPLATES, templateToChart } from "../utils/templates";
 import { DEFAULT_STYLE, FONT_LABELS, TABLE_STYLES } from "../utils/style";
 
@@ -165,7 +165,7 @@ export default function ChartEditor({ initial, isNew, plan, errors, saving, onSa
                   <div className="fs-filter-pills">
                     {PET_SUBCATEGORIES.map((sub) => {
                       const tpl = TEMPLATES.find((t) => t.key === sub.key);
-                      const locked = !caps.allTemplates;
+                      const locked = !caps.petCharts;
                       return locked ? (
                         <Link key={sub.key} to="/app/pricing" className="fs-pill" style={{ textDecoration: "none" }}>
                           {sub.label} · Pro
@@ -204,10 +204,11 @@ export default function ChartEditor({ initial, isNew, plan, errors, saving, onSa
               </div>
               <div className="fs-filter-pills">
                 {TEMPLATES.filter((t) => !audience || audience === "CUSTOM" || t.category === audience || (audience === "ACCESSORIES" && t.category === "RING")).map((t) => {
-                  const locked = t.tier === "PRO" && !caps.allTemplates;
+                  const locked = !canUseTemplate(plan, t);
+                  const tierLabel = t.tier === "BASIC" ? "Basic" : "Pro";
                   return locked ? (
                     <Link key={t.key} to="/app/pricing" className="fs-pill" style={{ textDecoration: "none" }}>
-                      {t.name} · Pro
+                      {t.name} · {tierLabel}
                     </Link>
                   ) : (
                     <button

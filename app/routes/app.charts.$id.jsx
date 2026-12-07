@@ -5,7 +5,7 @@ import { getChart, saveChart } from "../models/chart.server";
 import { getSettings } from "../models/settings.server";
 import { validateChartInput } from "../utils/validation.server";
 import { blankChart, getTemplate, templateToChart } from "../utils/templates";
-import { PLANS } from "../utils/plans";
+import { canUseTemplate } from "../utils/plans";
 import ChartEditor from "../components/ChartEditor";
 
 export const loader = async ({ request, params }) => {
@@ -13,7 +13,7 @@ export const loader = async ({ request, params }) => {
   if (params.id === "new") {
     const key = new URL(request.url).searchParams.get("template");
     const tpl = key ? getTemplate(key) : null;
-    if (tpl && tpl.tier === "PRO" && !PLANS[plan].allTemplates) throw redirect("/app/pricing");
+    if (tpl && !canUseTemplate(plan, tpl)) throw redirect("/app/pricing");
     const settings = await getSettings(shop);
     return { plan, isNew: true, chart: tpl ? templateToChart(tpl) : blankChart(settings.defaultUnit) };
   }
