@@ -10,9 +10,9 @@ const TEMPLATE_FILTERS = [
   { key: "MENS", label: "Men's Clothing" },
   { key: "WOMENS", label: "Women's Clothing" },
   { key: "SHOES", label: "Shoes" },
-  { key: "KIDS", label: "Kids (Pro)" },
-  { key: "BRA", label: "Bra (Pro)" },
-  { key: "RING", label: "Ring (Pro)" },
+  { key: "KIDS", label: "Kids (Basic)" },
+  { key: "BRA", label: "Bra (Basic)" },
+  { key: "RING", label: "Ring (Basic)" },
   { key: "PETS", label: "Pets & Animals (Pro)" },
 ];
 
