@@ -85,7 +85,7 @@
 }
 
 .fs-ov-hero-title {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Playfair Display", Georgia, serif;
   font-size: clamp(40px, 4.4vw, 60px);
   line-height: 1.02;
   font-weight: 500;
@@ -254,7 +254,7 @@
 }
 
 .fs-ov-stat-number {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Playfair Display", Georgia, serif;
   font-size: 46px;
   line-height: 1;
   font-weight: 500;
@@ -290,7 +290,7 @@
 }
 
 .fs-ov-insight-value {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Playfair Display", Georgia, serif;
   font-size: 28px;
   line-height: 1.15;
   color: #29251f;
@@ -313,7 +313,7 @@
 }
 
 .fs-ov-section-title {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Playfair Display", Georgia, serif;
   font-size: 28px;
   font-weight: 500;
   color: #29251f;
