@@ -342,16 +342,6 @@ export default function Overview() {
               <span className="fs-ov-action-title">Manage Products</span>
               <span className="fs-ov-action-desc">Assign or unassign charts across your Shopify catalog.</span>
             </Link>
-
-            <Link to="/app/analytics" className="fs-ov-action-tile">
-              <span className="fs-ov-action-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
-                </svg>
-              </span>
-              <span className="fs-ov-action-title">View Analytics</span>
-              <span className="fs-ov-action-desc">Track guide views, chart performance, and trends.</span>
-            </Link>
           </div>
         </section>
 
