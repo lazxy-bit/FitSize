@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Form, Link, useLoaderData } from "react-router";
+import { Form, Link, useActionData, useLoaderData, useNavigation, useRouteError } from "react-router";
+import { boundary } from "@shopify/shopify-app-react-router/server";
+import { authenticate } from "../shopify.server";
 import { getContext } from "../utils/context.server";
-import { isTestBilling } from "../utils/billing.server";
+import { isTestBilling, syncPlan } from "../utils/billing.server";
 import { BILLING_PLAN_NAMES, PLANS } from "../utils/plans";
 
 const COMPARISON_ROWS = [
@@ -20,27 +22,62 @@ export const loader = async ({ request }) => {
 };
 
 export const action = async ({ request }) => {
-  const { billing, plan } = await getContext(request);
+  const { admin, session, billing, redirect } = await authenticate.admin(request);
   const form = await request.formData();
   const isTest = isTestBilling();
-  if (form.get("intent") === "subscribe") {
+  const intent = String(form.get("intent") || "");
+
+  if (intent === "subscribe") {
     const target = String(form.get("plan"));
     const billingInterval = String(form.get("interval") || "monthly");
     if (!["BASIC", "PRO"].includes(target)) return { error: "Invalid plan." };
-    if (target === plan) return null;
     const planKey = billingInterval === "yearly" ? `${target}_ANNUAL` : target;
-    await billing.request({ plan: BILLING_PLAN_NAMES[planKey], isTest });
+
+    try {
+      await billing.request({
+        plan: BILLING_PLAN_NAMES[planKey],
+        isTest,
+      });
+    } catch (thrown) {
+      if (thrown instanceof Response) {
+        const targetUrl =
+          thrown.headers.get("X-Shopify-API-Request-Failure-Reauthorize-Url") ||
+          thrown.headers.get("Location");
+        if (targetUrl) {
+          return redirect(targetUrl, { target: "_top" });
+        }
+        throw thrown;
+      }
+      return { error: thrown?.message || "Unable to start Shopify billing approval." };
+    }
   }
-  if (form.get("intent") === "cancel") {
-    const { appSubscriptions } = await billing.check({ plans: Object.values(BILLING_PLAN_NAMES), isTest });
-    for (const s of appSubscriptions) await billing.cancel({ subscriptionId: s.id, isTest, prorate: true });
+
+  if (intent === "cancel") {
+    try {
+      const { appSubscriptions } = await billing.check({
+        plans: Object.values(BILLING_PLAN_NAMES),
+        isTest,
+      });
+      for (const s of appSubscriptions) {
+        await billing.cancel({ subscriptionId: s.id, isTest, prorate: true });
+      }
+      await syncPlan(admin, session.shop, "FREE");
+      return redirect("/app/pricing");
+    } catch (e) {
+      if (e instanceof Response) throw e;
+      return { error: e?.message || "Unable to cancel subscription." };
+    }
   }
+
   return null;
 };
 
 export default function Pricing() {
   const { plan } = useLoaderData();
+  const actionData = useActionData();
+  const navigation = useNavigation();
   const [interval, setInterval] = useState("monthly");
+  const busy = navigation.state !== "idle";
 
   return (
     <div className="fs-page-wrap">
@@ -75,6 +112,12 @@ export default function Pricing() {
           </div>
         </header>
 
+        {actionData?.error ? (
+          <div className="fs-banner fs-banner--error" role="alert">
+            {actionData.error}
+          </div>
+        ) : null}
+
         <div className="fs-grid-3">
           {Object.values(PLANS).map((p) => {
             const isCurrent = plan === p.key;
@@ -108,7 +151,9 @@ export default function Pricing() {
                     plan !== "FREE" ? (
                       <Form method="post">
                         <input type="hidden" name="intent" value="cancel" />
-                        <button type="submit" className="fs-btn">Downgrade to Free</button>
+                        <button type="submit" className="fs-btn" disabled={busy}>
+                          {busy ? "Updating..." : "Downgrade to Free"}
+                        </button>
                       </Form>
                     ) : null
                   ) : isCurrent ? null : (
@@ -116,8 +161,12 @@ export default function Pricing() {
                       <input type="hidden" name="intent" value="subscribe" />
                       <input type="hidden" name="plan" value={p.key} />
                       <input type="hidden" name="interval" value={interval} />
-                      <button type="submit" className="fs-btn fs-btn--primary">
-                        {plan === "PRO" ? "Switch to Basic" : `Upgrade to ${p.label}`}
+                      <button type="submit" className="fs-btn fs-btn--primary" disabled={busy}>
+                        {busy
+                          ? "Redirecting..."
+                          : plan === "PRO"
+                            ? "Switch to Basic"
+                            : `Upgrade to ${p.label}`}
                       </button>
                     </Form>
                   )}
@@ -154,9 +203,15 @@ export default function Pricing() {
         </section>
 
         <p className="fs-muted" style={{ margin: 0 }}>
-          Charges are billed through Shopify every 30 days. If a downgrade leaves you over your plan&apos;s active chart limit, your oldest charts stay active and the rest become drafts.
+          Charges are billed through Shopify. If a downgrade leaves you over your plan&apos;s active chart limit, your oldest charts stay active and the rest become drafts.
         </p>
       </div>
     </div>
   );
 }
+
+export function ErrorBoundary() {
+  return boundary.error(useRouteError());
+}
+
+export const headers = (headersArgs) => boundary.headers(headersArgs);
