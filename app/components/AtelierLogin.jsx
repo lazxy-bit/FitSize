@@ -4,7 +4,7 @@ import "../styles/atelier.css";
 
 const REMEMBER_KEY = "fitsize_remembered_shop";
 
-export default function AtelierLogin({ error }) {
+export default function AtelierLogin({ error = "" }) {
   const navigation = useNavigation();
   const [shop, setShop] = useState("");
   const [remember, setRemember] = useState(true);
