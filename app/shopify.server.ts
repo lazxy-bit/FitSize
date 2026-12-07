@@ -39,6 +39,24 @@ const shopify = shopifyApp({
         },
       ],
     },
+    [BILLING_PLAN_NAMES.BASIC_ANNUAL]: {
+      lineItems: [
+        {
+          amount: PLANS.BASIC.price * 12,
+          currencyCode: "USD",
+          interval: BillingInterval.Annual,
+        },
+      ],
+    },
+    [BILLING_PLAN_NAMES.PRO_ANNUAL]: {
+      lineItems: [
+        {
+          amount: PLANS.PRO.price * 12,
+          currencyCode: "USD",
+          interval: BillingInterval.Annual,
+        },
+      ],
+    },
   },
   future: {
     expiringOfflineAccessTokens: true,

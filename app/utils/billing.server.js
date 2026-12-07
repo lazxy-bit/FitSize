@@ -9,11 +9,14 @@ export const isTestBilling = () => process.env.BILLING_LIVE !== "true";
 // Shopify Billing is the source of truth for the plan.
 export async function getPlan(billing) {
   const { hasActivePayment, appSubscriptions } = await billing.check({
-    plans: [BILLING_PLAN_NAMES.BASIC, BILLING_PLAN_NAMES.PRO],
+    plans: Object.values(BILLING_PLAN_NAMES),
     isTest: isTestBilling(),
   });
   if (!hasActivePayment) return "FREE";
-  return appSubscriptions.some((s) => s.name === BILLING_PLAN_NAMES.PRO) ? "PRO" : "BASIC";
+  const isPro = appSubscriptions.some(
+    (s) => s.name === BILLING_PLAN_NAMES.PRO || s.name === BILLING_PLAN_NAMES.PRO_ANNUAL,
+  );
+  return isPro ? "PRO" : "BASIC";
 }
 
 // When the plan changed since last visit, enforce limits and refresh storefront data.

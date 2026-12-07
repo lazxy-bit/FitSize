@@ -1,5 +1,10 @@
 // Plan definitions. Prices are examples - change them to your own pricing.
-export const BILLING_PLAN_NAMES = { BASIC: "FitSize Basic", PRO: "FitSize Pro" };
+export const BILLING_PLAN_NAMES = {
+  BASIC: "FitSize Basic",
+  PRO: "FitSize Pro",
+  BASIC_ANNUAL: "FitSize Basic (Annual)",
+  PRO_ANNUAL: "FitSize Pro (Annual)",
+};
 
 export const PLANS = {
   FREE: {

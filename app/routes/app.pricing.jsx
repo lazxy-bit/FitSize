@@ -25,9 +25,11 @@ export const action = async ({ request }) => {
   const isTest = isTestBilling();
   if (form.get("intent") === "subscribe") {
     const target = String(form.get("plan"));
+    const billingInterval = String(form.get("interval") || "monthly");
     if (!["BASIC", "PRO"].includes(target)) return { error: "Invalid plan." };
     if (target === plan) return null;
-    await billing.request({ plan: BILLING_PLAN_NAMES[target], isTest });
+    const planKey = billingInterval === "yearly" ? `${target}_ANNUAL` : target;
+    await billing.request({ plan: BILLING_PLAN_NAMES[planKey], isTest });
   }
   if (form.get("intent") === "cancel") {
     const { appSubscriptions } = await billing.check({ plans: Object.values(BILLING_PLAN_NAMES), isTest });
@@ -113,6 +115,7 @@ export default function Pricing() {
                     <Form method="post">
                       <input type="hidden" name="intent" value="subscribe" />
                       <input type="hidden" name="plan" value={p.key} />
+                      <input type="hidden" name="interval" value={interval} />
                       <button type="submit" className="fs-btn fs-btn--primary">
                         {plan === "PRO" ? "Switch to Basic" : `Upgrade to ${p.label}`}
                       </button>
