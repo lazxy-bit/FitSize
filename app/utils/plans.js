@@ -2,8 +2,6 @@
 export const BILLING_PLAN_NAMES = {
   BASIC: "FitSize Basic",
   PRO: "FitSize Pro",
-  BASIC_ANNUAL: "FitSize Basic (Annual)",
-  PRO_ANNUAL: "FitSize Pro (Annual)",
 };
 
 const TIER_RANK = { FREE: 0, BASIC: 1, PRO: 2 };

@@ -13,9 +13,7 @@ export async function getPlan(billing) {
     isTest: isTestBilling(),
   });
   if (!hasActivePayment) return "FREE";
-  const isPro = appSubscriptions.some(
-    (s) => s.name === BILLING_PLAN_NAMES.PRO || s.name === BILLING_PLAN_NAMES.PRO_ANNUAL,
-  );
+  const isPro = appSubscriptions.some((s) => s.name === BILLING_PLAN_NAMES.PRO);
   return isPro ? "PRO" : "BASIC";
 }
 

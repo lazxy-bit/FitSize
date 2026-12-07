@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Form, Link, useActionData, useLoaderData, useNavigation, useRouteError } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { authenticate } from "../shopify.server";
@@ -29,13 +28,11 @@ export const action = async ({ request }) => {
 
   if (intent === "subscribe") {
     const target = String(form.get("plan"));
-    const billingInterval = String(form.get("interval") || "monthly");
     if (!["BASIC", "PRO"].includes(target)) return { error: "Invalid plan." };
-    const planKey = billingInterval === "yearly" ? `${target}_ANNUAL` : target;
 
     try {
       await billing.request({
-        plan: BILLING_PLAN_NAMES[planKey],
+        plan: BILLING_PLAN_NAMES[target],
         isTest,
       });
     } catch (thrown) {
@@ -76,7 +73,6 @@ export default function Pricing() {
   const { plan } = useLoaderData();
   const actionData = useActionData();
   const navigation = useNavigation();
-  const [interval, setInterval] = useState("monthly");
   const busy = navigation.state !== "idle";
 
   return (
@@ -93,22 +89,6 @@ export default function Pricing() {
             <p className="fs-page-subtitle">
               Choose the FitSize plan that fits your catalog. Billed securely through Shopify.
             </p>
-          </div>
-          <div className="fs-filter-pills" role="group" aria-label="Billing interval display">
-            <button
-              type="button"
-              className={`fs-pill ${interval === "monthly" ? "fs-pill--active" : ""}`}
-              onClick={() => setInterval("monthly")}
-            >
-              Monthly
-            </button>
-            <button
-              type="button"
-              className={`fs-pill ${interval === "yearly" ? "fs-pill--active" : ""}`}
-              onClick={() => setInterval("yearly")}
-            >
-              Yearly (12 mo)
-            </button>
           </div>
         </header>
 
@@ -133,11 +113,7 @@ export default function Pricing() {
                     {isCurrent ? <span className="fs-badge fs-badge--active">Current Plan</span> : null}
                   </div>
                   <div style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontSize: 38, fontWeight: 500 }}>
-                    {p.price === 0
-                      ? "Free"
-                      : interval === "yearly"
-                        ? `$${p.price * 12} / yr`
-                        : `$${p.price} / mo`}
+                    {p.price === 0 ? "Free" : `$${p.price} / mo`}
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 14 }}>
                     {p.features.map((f) => (
@@ -160,7 +136,6 @@ export default function Pricing() {
                     <Form method="post">
                       <input type="hidden" name="intent" value="subscribe" />
                       <input type="hidden" name="plan" value={p.key} />
-                      <input type="hidden" name="interval" value={interval} />
                       <button type="submit" className="fs-btn fs-btn--primary" disabled={busy}>
                         {busy
                           ? "Redirecting..."
