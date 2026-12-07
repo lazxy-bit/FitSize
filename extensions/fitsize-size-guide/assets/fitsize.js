@@ -153,9 +153,9 @@
     }
 
     function selectRow(sizeLabel, variant) {
-      if (!variant || !variant.available) return;
+      if (variant && !variant.available) return;
       selectedSize = sizeLabel;
-      syncShopifyVariant(variant, sizeLabel);
+      if (variant) syncShopifyVariant(variant, sizeLabel);
       renderTable();
       updateSelectedBar();
     }
@@ -176,11 +176,14 @@
           return String((r.cells && r.cells[c.id]) || "").trim() !== "";
         });
       });
+      var hasSizeVariants = validRows.some(function (r) {
+        var lbl = String((r.cells && sizeCol && r.cells[sizeCol.id]) || "").trim();
+        return Boolean(findVariantForSize(lbl));
+      });
       validRows.forEach(function (r) {
         var sizeLabel = String((r.cells && sizeCol && r.cells[sizeCol.id]) || "").trim();
         var variant = findVariantForSize(sizeLabel);
-        var hasVariants = variantData.variants.length > 0;
-        var isAvailable = !hasVariants || (variant && variant.available);
+        var isAvailable = !hasSizeVariants || (variant && variant.available);
         var isSelected = selectedSize && sizeLabel.toLowerCase() === selectedSize.toLowerCase();
 
         var tr = el("tr", {
