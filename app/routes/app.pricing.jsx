@@ -1,68 +1,72 @@
-import { Form, Link, useActionData, useLoaderData, useNavigation, useRouteError } from "react-router";
+import {
+  Form,
+  Link,
+  useActionData,
+  useLoaderData,
+  useNavigation,
+  useRouteError,
+} from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { authenticate } from "../shopify.server";
 import { getContext } from "../utils/context.server";
-import { isTestBilling, syncPlan } from "../utils/billing.server";
-import { BILLING_PLAN_NAMES, PLANS } from "../utils/plans";
+import {
+  cancelAppPricingSubscription,
+  getAppPricingState,
+  getShopifyAppIdentity,
+} from "../utils/billing.server";
+import { PLANS } from "../utils/plans";
+import "../styles/atelier-pricing.css";
 
 const COMPARISON_ROWS = [
-  { feature: "Active Size Charts", free: "1 chart", basic: "10 charts", pro: "Unlimited" },
-  { feature: "Standard Templates (Men, Women, Shoes)", free: "Included", basic: "Included", pro: "Included" },
-  { feature: "Kids, Bra & Ring Templates", free: "—", basic: "Included", pro: "Included" },
-  { feature: "Pets & Animals Size Charts", free: "—", basic: "—", pro: "Included" },
-  { feature: "Design Studio (Colors, Fonts, Table Styles)", free: "Default", basic: "Included", pro: "Included" },
-  { feature: "Smart Size Recommendations", free: "—", basic: "—", pro: "Included" },
-  { feature: "Advanced Analytics", free: "—", basic: "—", pro: "Included" },
+  { feature: "Active size charts", free: "1", basic: "10", pro: "Unlimited" },
+  { feature: "Templates", free: "3 free", basic: "All 6 standard", pro: "All templates" },
+  { feature: "Storefront size guide popup", free: "Included", basic: "Included", pro: "Included" },
+  { feature: "Custom colors, fonts and table styles", free: "—", basic: "Included", pro: "Included" },
+  { feature: "Pet & animal charts", free: "—", basic: "—", pro: "Included" },
+  { feature: "Smart size recommendations", free: "—", basic: "—", pro: "Included" },
+  { feature: "Analytics", free: "Basic", basic: "Basic", pro: "Advanced" },
 ];
 
 export const loader = async ({ request }) => {
-  const { plan } = await getContext(request);
-  return { plan };
+  const { plan, pendingPlan, cancelAtEndOfCycle, billingVerified } = await getContext(request);
+  const url = new URL(request.url);
+  return {
+    plan,
+    pendingPlan,
+    cancelAtEndOfCycle,
+    planApprovalReturned: billingVerified && url.searchParams.has("plan_handle"),
+    cancellationScheduled: url.searchParams.get("billing") === "cancel-scheduled",
+  };
 };
 
 export const action = async ({ request }) => {
-  const { admin, session, billing, redirect } = await authenticate.admin(request);
+  const { admin, session, redirect } = await authenticate.admin(request);
   const form = await request.formData();
-  const isTest = isTestBilling();
   const intent = String(form.get("intent") || "");
 
-  if (intent === "subscribe") {
+  if (intent === "select-plan") {
     const target = String(form.get("plan"));
-    if (!["BASIC", "PRO"].includes(target)) return { error: "Invalid plan." };
-
-    try {
-      await billing.request({
-        plan: BILLING_PLAN_NAMES[target],
-        isTest,
-      });
-    } catch (thrown) {
-      if (thrown instanceof Response) {
-        const targetUrl =
-          thrown.headers.get("X-Shopify-API-Request-Failure-Reauthorize-Url") ||
-          thrown.headers.get("Location");
-        if (targetUrl) {
-          return redirect(targetUrl, { target: "_top" });
-        }
-        throw thrown;
-      }
-      return { error: thrown?.message || "Unable to start Shopify billing approval." };
-    }
+    if (!["FREE", "BASIC", "PRO"].includes(target)) return { error: "Invalid plan." };
+    const { appHandle } = await getShopifyAppIdentity(admin);
+    const storeHandle = session.shop.replace(/\.myshopify\.com$/, "");
+    const pricingUrl = `https://admin.shopify.com/store/${encodeURIComponent(storeHandle)}/charges/${encodeURIComponent(appHandle)}/pricing_plans`;
+    return redirect(pricingUrl, { target: "_top" });
   }
 
   if (intent === "cancel") {
     try {
-      const { appSubscriptions } = await billing.check({
-        plans: Object.values(BILLING_PLAN_NAMES),
-        isTest,
-      });
-      for (const s of appSubscriptions) {
-        await billing.cancel({ subscriptionId: s.id, isTest, prorate: true });
+      const state = await getAppPricingState(admin);
+      if (!state.subscription) {
+        return { error: "No active Shopify App Pricing subscription was found." };
       }
-      await syncPlan(admin, session.shop, "FREE");
-      return redirect("/app/pricing");
+      if (state.cancelAtEndOfCycle) {
+        return { error: "Cancellation is already scheduled for the end of the billing cycle." };
+      }
+      await cancelAppPricingSubscription(state.appId, state.shopId);
+      return redirect("/app/pricing?billing=cancel-scheduled");
     } catch (e) {
       if (e instanceof Response) throw e;
-      return { error: e?.message || "Unable to cancel subscription." };
+      return { error: e instanceof Error ? e.message : "Unable to schedule cancellation." };
     }
   }
 
@@ -70,115 +74,186 @@ export const action = async ({ request }) => {
 };
 
 export default function Pricing() {
-  const { plan } = useLoaderData();
+  const {
+    plan,
+    pendingPlan,
+    cancelAtEndOfCycle,
+    planApprovalReturned,
+    cancellationScheduled,
+  } = useLoaderData();
   const actionData = useActionData();
   const navigation = useNavigation();
   const busy = navigation.state !== "idle";
 
   return (
-    <div className="fs-page-wrap">
-      <div className="fs-page-container">
-        <header className="fs-page-header">
+    <div className="fs-page-wrap fs-pricing-page">
+      <div className="fs-page-container fs-pricing-container">
+        <header className="fs-pricing-hero">
           <div>
-            <p className="fs-eyebrow">
-              <Link to="/app/settings" className="fs-link" style={{ fontSize: 11, letterSpacing: "0.18em" }}>
-                ← SETTINGS
-              </Link>
+            <Link to="/app/settings" className="fs-pricing-back">
+              <span aria-hidden="true">←</span> Settings
+            </Link>
+            <p className="fs-pricing-kicker">FitSize · Atelier Membership</p>
+            <h1 className="fs-pricing-title">
+              Find your <em>fit.</em>
+            </h1>
+            <p className="fs-pricing-subtitle">
+              Thoughtful tools for every stage of your store, from your first size guide to a complete fitting experience.
             </p>
-            <h1 className="fs-page-title">Pricing &amp; Plans</h1>
-            <p className="fs-page-subtitle">
-              Choose the FitSize plan that fits your catalog. Billed securely through Shopify.
-            </p>
+          </div>
+          <div className="fs-pricing-cadence">
+            <span className="fs-pricing-cadence-dot" />
+            Billed monthly through Shopify
           </div>
         </header>
 
         {actionData?.error ? (
-          <div className="fs-banner fs-banner--error" role="alert">
-            {actionData.error}
+          <div className="fs-pricing-notice fs-pricing-notice--error" role="alert">
+            <span className="fs-pricing-notice-icon" aria-hidden="true">!</span>
+            <span>{actionData.error}</span>
+          </div>
+        ) : null}
+        {cancellationScheduled ? (
+          <div className="fs-pricing-notice fs-pricing-notice--success" role="status">
+            Your cancellation is scheduled. Your current plan remains active through the end of this billing cycle.
+          </div>
+        ) : null}
+        {planApprovalReturned ? (
+          <div className="fs-pricing-notice fs-pricing-notice--success" role="status">
+            Shopify returned you from plan approval. Your current subscription status has been refreshed.
+          </div>
+        ) : null}
+        {pendingPlan || cancelAtEndOfCycle ? (
+          <div className="fs-pricing-notice fs-pricing-notice--pending" role="status">
+            {cancelAtEndOfCycle
+              ? "Your plan is scheduled to cancel at the end of the current billing cycle."
+              : `Your plan will change to ${PLANS[pendingPlan].label} at the end of the current billing cycle.`}
           </div>
         ) : null}
 
-        <div className="fs-grid-3">
+        <div className="fs-pricing-grid">
           {Object.values(PLANS).map((p) => {
             const isCurrent = plan === p.key;
             return (
               <section
                 key={p.key}
-                className={`fs-card ${isCurrent ? "fs-card--ivory" : ""}`}
-                style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 18 }}
+                className={`fs-pricing-card fs-pricing-card--${p.key.toLowerCase()}${isCurrent ? " fs-pricing-card--current" : ""}`}
               >
-                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                  <div className="fs-toolbar">
-                    <h2 className="fs-card-title" style={{ marginBottom: 0 }}>{p.label}</h2>
-                    {isCurrent ? <span className="fs-badge fs-badge--active">Current Plan</span> : null}
+                <div className="fs-pricing-card-main">
+                  <div className="fs-pricing-card-heading">
+                    <div>
+                      <p className="fs-pricing-tier">FitSize {p.label}</p>
+                      <h2>{p.label}</h2>
+                    </div>
+                    {isCurrent ? (
+                      <span className="fs-pricing-current">Current plan</span>
+                    ) : p.key === "PRO" ? (
+                      <span className="fs-pricing-featured">Most complete</span>
+                    ) : null}
                   </div>
-                  <div style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontSize: 38, fontWeight: 500 }}>
-                    {p.price === 0 ? "Free" : `$${p.price} / mo`}
+                  <div className="fs-pricing-price">
+                    <span className="fs-pricing-amount">{p.price === 0 ? "$0" : `$${p.price}`}</span>
+                    <span className="fs-pricing-period">/ month</span>
                   </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 14 }}>
-                    {p.features.map((f) => (
-                      <span key={f}>✓ {f}</span>
+                  <p className="fs-pricing-summary">
+                    {p.key === "FREE"
+                      ? "A considered start for your first size guide."
+                      : p.key === "BASIC"
+                        ? "More room to refine your fit and your brand."
+                        : "The complete FitSize experience for growing catalogs."}
+                  </p>
+                  <ul className="fs-pricing-features">
+                    {p.features.map((feature) => (
+                      <li key={feature}>
+                        <span className="fs-pricing-check" aria-hidden="true">✓</span>
+                        <span>{feature}</span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
 
-                <div>
+                <div className="fs-pricing-card-action">
                   {p.key === "FREE" ? (
                     plan !== "FREE" ? (
                       <Form method="post">
                         <input type="hidden" name="intent" value="cancel" />
-                        <button type="submit" className="fs-btn" disabled={busy}>
-                          {busy ? "Updating..." : "Downgrade to Free"}
+                        <button
+                          type="submit"
+                          className="fs-pricing-button fs-pricing-button--secondary"
+                          disabled={busy || cancelAtEndOfCycle || pendingPlan === "FREE"}
+                        >
+                          {busy
+                            ? "Scheduling..."
+                            : cancelAtEndOfCycle
+                              ? "Cancellation Scheduled"
+                              : pendingPlan === "FREE"
+                                ? "Free Plan Scheduled"
+                                : "Return to Free"}
                         </button>
                       </Form>
                     ) : null
                   ) : isCurrent ? null : (
                     <Form method="post">
-                      <input type="hidden" name="intent" value="subscribe" />
+                      <input type="hidden" name="intent" value="select-plan" />
                       <input type="hidden" name="plan" value={p.key} />
-                      <button type="submit" className="fs-btn fs-btn--primary" disabled={busy}>
+                      <button
+                        type="submit"
+                        className={`fs-pricing-button${p.key === "PRO" ? " fs-pricing-button--primary" : " fs-pricing-button--secondary"}`}
+                        disabled={busy}
+                      >
                         {busy
-                          ? "Redirecting..."
+                          ? "Opening Shopify…"
                           : plan === "PRO"
-                            ? "Switch to Basic"
+                            ? "Change to Basic"
                             : `Upgrade to ${p.label}`}
                       </button>
                     </Form>
                   )}
+                  {!isCurrent ? (
+                    <p className="fs-pricing-secure">
+                      Plan selection and approval are handled securely by Shopify.
+                    </p>
+                  ) : null}
                 </div>
               </section>
             );
           })}
         </div>
 
-        <section className="fs-table-wrap">
-          <div style={{ padding: "18px 20px 8px" }}>
-            <h2 className="fs-card-title" style={{ marginBottom: 0 }}>Feature Comparison</h2>
+        <section className="fs-pricing-comparison">
+          <div className="fs-pricing-comparison-heading">
+            <div>
+              <p className="fs-pricing-kicker">At a glance</p>
+              <h2>Choose what fits your store.</h2>
+            </div>
+            <span>Every plan is billed monthly</span>
           </div>
-          <table className="fs-table">
-            <thead>
-              <tr>
-                <th>Feature</th>
-                <th>Free</th>
-                <th>Basic</th>
-                <th>Pro</th>
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARISON_ROWS.map((r) => (
-                <tr key={r.feature}>
-                  <td style={{ fontWeight: 500 }}>{r.feature}</td>
-                  <td>{r.free}</td>
-                  <td>{r.basic}</td>
-                  <td>{r.pro}</td>
+          <div className="fs-pricing-table-wrap">
+            <table className="fs-pricing-table">
+              <thead>
+                <tr>
+                  <th scope="col">Included features</th>
+                  <th scope="col">Free</th>
+                  <th scope="col">Basic</th>
+                  <th scope="col">Pro</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {COMPARISON_ROWS.map((row) => (
+                  <tr key={row.feature}>
+                    <th scope="row">{row.feature}</th>
+                    <td>{row.free}</td>
+                    <td>{row.basic}</td>
+                    <td>{row.pro}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
 
-        <p className="fs-muted" style={{ margin: 0 }}>
-          Charges are billed through Shopify. If a downgrade leaves you over your plan&apos;s active chart limit, your oldest charts stay active and the rest become drafts.
+        <p className="fs-pricing-footnote">
+          Payments are processed by Shopify. If your plan changes and you exceed its active chart limit, the oldest charts remain active and the rest become drafts.
         </p>
       </div>
     </div>

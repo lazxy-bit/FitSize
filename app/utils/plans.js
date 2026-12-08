@@ -1,9 +1,3 @@
-// Plan definitions. Prices are examples - change them to your own pricing.
-export const BILLING_PLAN_NAMES = {
-  BASIC: "FitSize Basic",
-  PRO: "FitSize Pro",
-};
-
 const TIER_RANK = { FREE: 0, BASIC: 1, PRO: 2 };
 
 export const PLANS = {
@@ -37,7 +31,8 @@ export const PLANS = {
     features: [
       "10 active size charts",
       "All 6 standard templates",
-      "Colors, fonts and table styles",
+      "Custom colors, fonts and table styles",
+      "Storefront size guide popup",
       "Basic analytics",
     ],
   },
@@ -52,8 +47,9 @@ export const PLANS = {
     recommendations: true,
     advancedAnalytics: true,
     features: [
-      "Unlimited size charts",
+      "Unlimited active size charts",
       "All templates + Pet & animal charts",
+      "Customization features",
       "Smart size recommendations",
       "Advanced analytics",
     ],

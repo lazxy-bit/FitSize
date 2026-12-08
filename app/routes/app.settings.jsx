@@ -1,3 +1,5 @@
+/* global process */
+
 import { useEffect } from "react";
 import { Link, useFetcher, useLoaderData } from "react-router";
 import { getContext } from "../utils/context.server";
@@ -8,10 +10,10 @@ import { FONT_LABELS } from "../utils/style";
 import { PLANS } from "../utils/plans";
 
 export const loader = async ({ request }) => {
-  const { shop, plan } = await getContext(request);
+  const { shop, plan, pendingPlan, cancelAtEndOfCycle } = await getContext(request);
   const settings = await getSettings(shop);
   const editor = `https://${shop}/admin/themes/current/editor?context=apps&activateAppId=${process.env.SHOPIFY_API_KEY}/size_guide_embed`;
-  return { shop, plan, settings, editor };
+  return { shop, plan, pendingPlan, cancelAtEndOfCycle, settings, editor };
 };
 
 export const action = async ({ request }) => {
@@ -28,7 +30,7 @@ export const action = async ({ request }) => {
 };
 
 export default function Settings() {
-  const { shop, plan, settings, editor } = useLoaderData();
+  const { shop, plan, pendingPlan, cancelAtEndOfCycle, settings, editor } = useLoaderData();
   const fetcher = useFetcher();
   const saving = fetcher.state !== "idle";
 
@@ -122,6 +124,15 @@ export default function Settings() {
                 Current plan: <strong style={{ color: "#9f252d" }}>{PLANS[plan].label}</strong>
                 {PLANS[plan].price > 0 ? ` ($${PLANS[plan].price}/month)` : " (Free)"}
               </p>
+              {cancelAtEndOfCycle ? (
+                <p className="fs-muted" role="status">
+                  Cancellation is scheduled for the end of the current billing cycle.
+                </p>
+              ) : pendingPlan ? (
+                <p className="fs-muted" role="status">
+                  Your plan will change to {PLANS[pendingPlan].label} at the end of the current billing cycle.
+                </p>
+              ) : null}
               <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 16 }}>
                 {PLANS[plan].features.map((f) => (
                   <span key={f} style={{ fontSize: 13 }}>✓ {f}</span>
