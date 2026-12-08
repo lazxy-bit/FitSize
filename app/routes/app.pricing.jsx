@@ -13,8 +13,13 @@ import {
   cancelAppPricingSubscription,
   getAppPricingState,
   getShopifyAppIdentity,
+  isPartnerApiConfigured,
 } from "../utils/billing.server";
 import { PLANS } from "../utils/plans";
+import {
+  DatabaseErrorFallback,
+  isDatabaseConnectionError,
+} from "../components/DatabaseErrorFallback";
 import "../styles/atelier-pricing.css";
 
 const COMPARISON_ROWS = [
@@ -56,8 +61,13 @@ export const action = async ({ request }) => {
   if (intent === "cancel") {
     try {
       const state = await getAppPricingState(admin);
-      if (!state.subscription) {
-        return { error: "No active Shopify App Pricing subscription was found." };
+      if (!state.subscription || state.plan === "FREE") {
+        return { error: "No active paid Shopify App Pricing subscription was found." };
+      }
+      if (!isPartnerApiConfigured() || state.source !== "partner") {
+        const storeHandle = session.shop.replace(/\.myshopify\.com$/, "");
+        const pricingUrl = `https://admin.shopify.com/store/${encodeURIComponent(storeHandle)}/charges/${encodeURIComponent(state.appHandle)}/pricing_plans`;
+        return redirect(pricingUrl, { target: "_top" });
       }
       if (state.cancelAtEndOfCycle) {
         return { error: "Cancellation is already scheduled for the end of the billing cycle." };
@@ -261,7 +271,11 @@ export default function Pricing() {
 }
 
 export function ErrorBoundary() {
-  return boundary.error(useRouteError());
+  const error = useRouteError();
+  if (!(error instanceof Response) && isDatabaseConnectionError(error)) {
+    return <DatabaseErrorFallback />;
+  }
+  return boundary.error(error);
 }
 
 export const headers = (headersArgs) => boundary.headers(headersArgs);
