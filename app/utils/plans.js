@@ -1,3 +1,8 @@
+export const BILLING_PLAN_NAMES = {
+  BASIC: "FitSize Basic",
+  PRO: "FitSize Pro",
+};
+
 const TIER_RANK = { FREE: 0, BASIC: 1, PRO: 2 };
 
 export const PLANS = {

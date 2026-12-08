@@ -7,6 +7,8 @@ import { PLANS } from "./plans";
 const PARTNER_API_VERSION = "2026-10";
 const TIER_RANK = { FREE: 0, BASIC: 1, PRO: 2 };
 
+export const isTestBilling = () => process.env.BILLING_LIVE !== "true";
+
 const ADMIN_APP_PRICING_QUERY = `#graphql
   query FitSizeAdminAppPricingState {
     shop {
