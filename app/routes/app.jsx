@@ -21,6 +21,7 @@ export default function App() {
         <s-link href="/app/assignments">Product Assignments</s-link>
         <s-link href="/app/settings">Settings</s-link>
         <s-link href="/app/pricing">Pricing &amp; Plans</s-link>
+        <s-link href="/app/privacy">Privacy</s-link>
       </s-app-nav>
       <Outlet />
     </AppProvider>

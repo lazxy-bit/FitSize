@@ -28,7 +28,7 @@ export const action = async ({ request }) => {
 };
 
 export default function Privacy() {
-  const { shop, chartsCount, assignmentsCount, analyticsCount } = useLoaderData();
+  const { chartsCount, assignmentsCount, analyticsCount } = useLoaderData();
   const fetcher = useFetcher();
   const busy = fetcher.state !== "idle";
 
@@ -41,7 +41,7 @@ export default function Privacy() {
   return (
     <div className="fs-page-wrap">
       <div className="fs-page-container">
-        <header className="fs-page-header">
+        <header className="fs-page-header" style={{ borderBottom: "none" }}>
           <div>
             <p className="fs-eyebrow">
               <Link to="/app/settings" className="fs-link" style={{ fontSize: 11, letterSpacing: "0.18em" }}>
@@ -49,9 +49,6 @@ export default function Privacy() {
               </Link>
             </p>
             <h1 className="fs-page-title">Privacy &amp; Data Protection</h1>
-            <p className="fs-page-subtitle">
-              GDPR, CCPA, and Shopify mandatory compliance overview for {shop}.
-            </p>
           </div>
         </header>
 

@@ -12,9 +12,6 @@ export default function PublicPrivacy() {
 
             <h2>GDPR / CCPA</h2>
             <p>We handle Shopify's mandatory privacy webhooks. When the app is uninstalled, all shop data is deleted.</p>
-
-            <h2>Contact</h2>
-            <p>Email: your-email@example.com</p>
         </main>
     );
 }
