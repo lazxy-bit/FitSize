@@ -25,6 +25,7 @@
       "routes/app.templates": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/app.settings": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/app.pricing": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
+      "routes/app.privacy": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/app._index": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0"
     },
     "routes": {
@@ -177,6 +178,15 @@
           "runtime": "nodejs"
         }
       },
+      "routes/app.privacy": {
+        "id": "routes/app.privacy",
+        "parentId": "routes/app",
+        "file": "app/routes/app.privacy.jsx",
+        "path": "privacy",
+        "config": {
+          "runtime": "nodejs"
+        }
+      },
       "routes/app._index": {
         "id": "routes/app._index",
         "parentId": "routes/app",
@@ -304,6 +314,12 @@
         "file": "routes/app.pricing.jsx",
         "path": "pricing"
       },
+      "routes/app.privacy": {
+        "id": "routes/app.privacy",
+        "parentId": "routes/app",
+        "file": "routes/app.privacy.jsx",
+        "path": "privacy"
+      },
       "routes/app._index": {
         "id": "routes/app._index",
         "parentId": "routes/app",
@@ -406,6 +422,11 @@
                 "id": "routes/app.pricing",
                 "file": "routes/app.pricing.jsx",
                 "path": "pricing"
+              },
+              {
+                "id": "routes/app.privacy",
+                "file": "routes/app.privacy.jsx",
+                "path": "privacy"
               },
               {
                 "id": "routes/app._index",
