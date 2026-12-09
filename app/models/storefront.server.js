@@ -26,7 +26,7 @@ export function buildPayload(chart, settings, plan) {
     columns: chart.columns,
     rows: chart.rows,
     style: caps.customization ? chart.style : DEFAULT_STYLE,
-    howToMeasure: chart.howToMeasure || "",
+    howToMeasure: "",
     recommend: caps.recommendations && chart.recommendEnabled,
     settings: { buttonText: settings.buttonText, buttonColor: settings.primaryColor, defaultUnit: settings.defaultUnit, font: settings.fontFamily },
   };
