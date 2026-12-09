@@ -135,7 +135,6 @@ export const loader = async ({ request }) => {
     total,
     active,
     assigned,
-    totalViews,
     unassigned,
     mostViewed,
     daily,
@@ -154,7 +153,6 @@ export default function Overview() {
     total,
     active,
     assigned,
-    totalViews,
     unassigned,
     mostViewed,
     daily,
@@ -244,26 +242,6 @@ export default function Overview() {
               />
               <span className="fs-ov-hero-caption">Bespoke Sizing · Storefront</span>
             </div>
-          </div>
-        </section>
-
-        {/* 2. Horizontal Editorial Statistics Strip */}
-        <section className="fs-ov-stats-strip" aria-label="Key Metrics">
-          <div className="fs-ov-stat-cell">
-            <span className="fs-ov-stat-label">Total Size Charts</span>
-            <span className="fs-ov-stat-number">{total}</span>
-          </div>
-          <div className="fs-ov-stat-cell">
-            <span className="fs-ov-stat-label">Active Charts</span>
-            <span className="fs-ov-stat-number">{active}</span>
-          </div>
-          <div className="fs-ov-stat-cell">
-            <span className="fs-ov-stat-label">Assigned Products</span>
-            <span className="fs-ov-stat-number">{assigned}</span>
-          </div>
-          <div className="fs-ov-stat-cell">
-            <span className="fs-ov-stat-label">Size Chart Views</span>
-            <span className="fs-ov-stat-number">{totalViews}</span>
           </div>
         </section>
 

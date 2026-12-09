@@ -20,11 +20,13 @@ export function buildPayload(chart, settings, plan) {
   return {
     id: chart.id,
     name: chart.name,
+    category: chart.category,
+    templateKey: chart.templateKey,
     unit: chart.unit,
     columns: chart.columns,
     rows: chart.rows,
     style: caps.customization ? chart.style : DEFAULT_STYLE,
-    howToMeasure: chart.howToMeasure || "",
+    howToMeasure: "",
     recommend: caps.recommendations && chart.recommendEnabled,
     settings: { buttonText: settings.buttonText, buttonColor: settings.primaryColor, defaultUnit: settings.defaultUnit, font: settings.fontFamily },
   };

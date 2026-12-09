@@ -97,7 +97,6 @@
     var unitsWrap = root.querySelector("[data-fitsize-units]");
     var tableWrap = root.querySelector("[data-fitsize-tablewrap]");
     var selectedWrap = root.querySelector("[data-fitsize-selected]");
-    var howWrap = root.querySelector("[data-fitsize-how]");
     var recWrap = root.querySelector("[data-fitsize-rec]");
     var table = el("table", { class: "fitsize-table" });
     var unitBtns = {};
@@ -258,45 +257,6 @@
     if (tableWrap) tableWrap.replaceChildren(table);
     setUnit(unit);
     updateSelectedBar();
-
-    if (howWrap) {
-      var lines = (chart.howToMeasure || "")
-        .split("\n")
-        .map(function (l) { return l.trim(); })
-        .filter(Boolean);
-      if (!lines.length) {
-        lines = [
-          "Bust: Measure around the fullest part of your chest, keeping the tape level.",
-          "Waist: Measure around the narrowest part of your natural waistline.",
-          "Hips: Measure around the fullest part of your hips with feet together.",
-        ];
-      }
-      var illo = el("div", { class: "fitsize-how-illo", "aria-hidden": "true" });
-      illo.innerHTML =
-        '<svg width="150" height="135" viewBox="0 0 160 140" fill="none">' +
-        '<path d="M58 14L40 24L22 84L36 88L48 48V126H112V48L124 88L138 84L120 24L102 14C96 22 64 22 58 14Z" stroke="#29251F" stroke-width="1.4" fill="#FFFFFF"/>' +
-        '<path d="M58 14L80 24L102 14M80 24V126" stroke="#29251F" stroke-width="1.1"/>' +
-        '<path d="M48 54H112" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 3"/>' +
-        '<circle cx="80" cy="54" r="8" fill="currentColor"/><text x="80" y="58" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="600">1</text>' +
-        '<path d="M48 84H112" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 3"/>' +
-        '<circle cx="80" cy="84" r="8" fill="currentColor"/><text x="80" y="88" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="600">2</text>' +
-        '<path d="M126 26V124" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 3"/>' +
-        '<circle cx="138" cy="76" r="8" fill="currentColor"/><text x="138" y="80" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="600">3</text>' +
-        "</svg>";
-      var ol = el("ol", { class: "fitsize-how-list" }, lines.map(function (l, idx) {
-        return el("li", { class: "fitsize-how-item" }, [
-          el("span", { class: "fitsize-how-num", text: String(idx + 1) }),
-          el("span", { text: l }),
-        ]);
-      }));
-      howWrap.replaceChildren(
-        el("div", { class: "fitsize-how-grid" }, [
-          el("h3", { class: "fitsize-how-heading", text: "How to Measure" }),
-          illo,
-          ol,
-        ]),
-      );
-    }
 
     var measureCols = chart.columns.filter(function (c) { return c.type === "measure"; });
     if (recWrap && chart.recommend && measureCols.length) {

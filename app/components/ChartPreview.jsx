@@ -81,21 +81,6 @@ export default function ChartPreview({ chart }) {
             unit={chart.unit}
             viewUnit={viewUnit}
           />
-          {chart.howToMeasure ? (
-            <div style={{ marginTop: 16, paddingTop: 12, borderTop: "1px solid rgba(41,37,31,0.1)" }}>
-              <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6, color: "#29251f" }}>
-                How to measure
-              </div>
-              {chart.howToMeasure
-                .split("\n")
-                .filter(Boolean)
-                .map((l, i) => (
-                  <p key={i} style={{ margin: "0 0 6px", fontSize: 13, color: "#5c5449" }}>
-                    {l}
-                  </p>
-                ))}
-            </div>
-          ) : null}
         </div>
       </div>
     </div>

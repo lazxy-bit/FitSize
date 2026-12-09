@@ -88,7 +88,7 @@ export default function ChartEditor({ initial, isNew, plan, errors, saving, onSa
     setChart({ ...next, style: { ...DEFAULT_STYLE, ...(next.style || {}) } });
   };
 
-  const save = (status) => onSave({ ...chart, status });
+  const save = (status) => onSave({ ...chart, howToMeasure: "", status });
 
   return (
     <div className="fs-page-wrap">
@@ -376,21 +376,6 @@ export default function ChartEditor({ initial, isNew, plan, errors, saving, onSa
                   + Add Column
                 </button>
               </div>
-            </section>
-
-            <section className="fs-card">
-              <h2 className="fs-card-title">How to Measure</h2>
-              <label className="fs-field-label" htmlFor="fs-measure-notes">
-                Instructions (one step per line)
-              </label>
-              <textarea
-                id="fs-measure-notes"
-                className="fs-textarea"
-                rows={5}
-                maxLength={2000}
-                value={chart.howToMeasure || ""}
-                onChange={(e) => set({ howToMeasure: e.target.value })}
-              />
             </section>
 
             <section className="fs-card">

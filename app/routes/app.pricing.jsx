@@ -12,9 +12,15 @@ import { getContext } from "../utils/context.server";
 import {
   cancelAppPricingSubscription,
   getAppPricingState,
-  getShopifyAppIdentity,
+  isPartnerApiConfigured,
+  isTestBilling,
+  syncPlan,
 } from "../utils/billing.server";
-import { PLANS } from "../utils/plans";
+import { BILLING_PLAN_NAMES, PLANS } from "../utils/plans";
+import {
+  DatabaseErrorFallback,
+  isDatabaseConnectionError,
+} from "../components/DatabaseErrorFallback";
 import "../styles/atelier-pricing.css";
 
 const COMPARISON_ROWS = [
@@ -27,6 +33,20 @@ const COMPARISON_ROWS = [
   { feature: "Analytics", free: "Basic", basic: "Basic", pro: "Advanced" },
 ];
 
+function formatBillingError(thrown, fallbackMessage) {
+  if (thrown && typeof thrown === "object" && Array.isArray(thrown.errorData) && thrown.errorData.length) {
+    const details = thrown.errorData
+      .map((item) => (item && typeof item === "object" ? item.message : String(item)))
+      .filter(Boolean)
+      .join("; ");
+    if (details.toLowerCase().includes("managed pricing")) {
+      return `${details} To open Shopify's direct charge approval screen instead of the "Select a plan" page, switch your app from Managed pricing to Manual pricing (Billing API) in Shopify Partner Dashboard.`;
+    }
+    if (details) return details;
+  }
+  return thrown instanceof Error ? thrown.message : fallbackMessage;
+}
+
 export const loader = async ({ request }) => {
   const { plan, pendingPlan, cancelAtEndOfCycle, billingVerified } = await getContext(request);
   const url = new URL(request.url);
@@ -34,39 +54,87 @@ export const loader = async ({ request }) => {
     plan,
     pendingPlan,
     cancelAtEndOfCycle,
-    planApprovalReturned: billingVerified && url.searchParams.has("plan_handle"),
+    planApprovalReturned:
+      billingVerified &&
+      (url.searchParams.has("charge_id") || url.searchParams.has("plan_handle")),
     cancellationScheduled: url.searchParams.get("billing") === "cancel-scheduled",
+    cancelledToFree: url.searchParams.get("billing") === "cancelled",
   };
 };
 
 export const action = async ({ request }) => {
-  const { admin, session, redirect } = await authenticate.admin(request);
+  const { admin, session, billing, redirect } = await authenticate.admin(request);
   const form = await request.formData();
   const intent = String(form.get("intent") || "");
+  const isTest = isTestBilling();
 
   if (intent === "select-plan") {
     const target = String(form.get("plan"));
-    if (!["FREE", "BASIC", "PRO"].includes(target)) return { error: "Invalid plan." };
-    const { appHandle } = await getShopifyAppIdentity(admin);
-    const storeHandle = session.shop.replace(/\.myshopify\.com$/, "");
-    const pricingUrl = `https://admin.shopify.com/store/${encodeURIComponent(storeHandle)}/charges/${encodeURIComponent(appHandle)}/pricing_plans`;
-    return redirect(pricingUrl, { target: "_top" });
+    if (!["BASIC", "PRO"].includes(target)) return { error: "Invalid plan." };
+
+    try {
+      await billing.request({
+        plan: BILLING_PLAN_NAMES[target],
+        isTest,
+      });
+    } catch (thrown) {
+      if (thrown instanceof Response) {
+        const targetUrl =
+          thrown.headers.get("X-Shopify-API-Request-Failure-Reauthorize-Url") ||
+          thrown.headers.get("Location");
+        if (targetUrl) {
+          return redirect(targetUrl, { target: "_top" });
+        }
+        throw thrown;
+      }
+      return {
+        error: formatBillingError(thrown, "Unable to start Shopify billing approval."),
+      };
+    }
   }
 
   if (intent === "cancel") {
     try {
+      const { appSubscriptions } = await billing.check({
+        plans: Object.values(BILLING_PLAN_NAMES),
+        isTest,
+      });
+
+      if (appSubscriptions.length) {
+        for (const subscription of appSubscriptions) {
+          await billing.cancel({
+            subscriptionId: subscription.id,
+            isTest,
+            prorate: true,
+          });
+        }
+        await syncPlan(admin, session.shop, "FREE");
+        return redirect("/app/pricing?billing=cancelled");
+      }
+
       const state = await getAppPricingState(admin);
-      if (!state.subscription) {
-        return { error: "No active Shopify App Pricing subscription was found." };
+      if (!state.subscription || state.plan === "FREE") {
+        return { error: "No active paid Shopify subscription was found." };
       }
-      if (state.cancelAtEndOfCycle) {
-        return { error: "Cancellation is already scheduled for the end of the billing cycle." };
+
+      if (isPartnerApiConfigured() && state.source === "partner") {
+        if (state.cancelAtEndOfCycle) {
+          return { error: "Cancellation is already scheduled for the end of the billing cycle." };
+        }
+        await cancelAppPricingSubscription(state.appId, state.shopId);
+        return redirect("/app/pricing?billing=cancel-scheduled");
       }
-      await cancelAppPricingSubscription(state.appId, state.shopId);
-      return redirect("/app/pricing?billing=cancel-scheduled");
+
+      await billing.cancel({
+        subscriptionId: state.subscription.id,
+        isTest,
+        prorate: true,
+      });
+      await syncPlan(admin, session.shop, "FREE");
+      return redirect("/app/pricing?billing=cancelled");
     } catch (e) {
       if (e instanceof Response) throw e;
-      return { error: e instanceof Error ? e.message : "Unable to schedule cancellation." };
+      return { error: formatBillingError(e, "Unable to cancel subscription.") };
     }
   }
 
@@ -80,6 +148,7 @@ export default function Pricing() {
     cancelAtEndOfCycle,
     planApprovalReturned,
     cancellationScheduled,
+    cancelledToFree,
   } = useLoaderData();
   const actionData = useActionData();
   const navigation = useNavigation();
@@ -111,6 +180,11 @@ export default function Pricing() {
           <div className="fs-pricing-notice fs-pricing-notice--error" role="alert">
             <span className="fs-pricing-notice-icon" aria-hidden="true">!</span>
             <span>{actionData.error}</span>
+          </div>
+        ) : null}
+        {cancelledToFree ? (
+          <div className="fs-pricing-notice fs-pricing-notice--success" role="status">
+            Your subscription has been cancelled and your store is back on the Free plan.
           </div>
         ) : null}
         {cancellationScheduled ? (
@@ -261,7 +335,11 @@ export default function Pricing() {
 }
 
 export function ErrorBoundary() {
-  return boundary.error(useRouteError());
+  const error = useRouteError();
+  if (!(error instanceof Response) && isDatabaseConnectionError(error)) {
+    return <DatabaseErrorFallback />;
+  }
+  return boundary.error(error);
 }
 
 export const headers = (headersArgs) => boundary.headers(headersArgs);

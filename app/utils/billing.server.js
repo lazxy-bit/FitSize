@@ -2,8 +2,48 @@ import db from "../db.server";
 import { getSettings } from "../models/settings.server";
 import { enforcePlanLimits } from "../models/chart.server";
 import { resyncShop } from "../models/storefront.server";
+import { PLANS } from "./plans";
 
 const PARTNER_API_VERSION = "2026-10";
+const TIER_RANK = { FREE: 0, BASIC: 1, PRO: 2 };
+
+export const isTestBilling = () => process.env.BILLING_LIVE !== "true";
+
+const ADMIN_APP_PRICING_QUERY = `#graphql
+  query FitSizeAdminAppPricingState {
+    shop {
+      id
+    }
+    currentAppInstallation {
+      app {
+        id
+        handle
+      }
+      activeSubscriptions {
+        id
+        name
+        status
+        currentPeriodEnd
+        lineItems {
+          id
+          plan {
+            pricingDetails {
+              __typename
+              ... on AppRecurringPricing {
+                interval
+                planHandle
+                price {
+                  amount
+                  currencyCode
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
 
 const ACTIVE_SUBSCRIPTION_QUERY = `#graphql
   query FitSizeActiveSubscription($appId: ID!, $shopId: ID!) {
@@ -68,31 +108,24 @@ export function getPartnerApiConfigurationError() {
   }
 
   return missing.length
-    ? `Shopify App Pricing verification isn't configured. Set ${missing.join(", ")} using values from your Partner Dashboard.`
+    ? `Shopify Partner API isn't configured (${missing.join(", ")}).`
     : null;
 }
 
-export async function getShopifyAppIdentity(admin) {
-  const response = await admin.graphql(`#graphql
-    query FitSizeAppPricingIdentity {
-      shop {
-        id
-      }
-      currentAppInstallation {
-        app {
-          id
-          handle
-        }
-      }
-    }
-  `);
+export function isPartnerApiConfigured() {
+  return getPartnerApiConfigurationError() === null;
+}
+
+async function fetchAdminAppPricing(admin) {
+  const response = await admin.graphql(ADMIN_APP_PRICING_QUERY);
   const result = await response.json();
 
   if (result.errors?.length) {
     throw new Error(result.errors.map((error) => error.message).join("; "));
   }
 
-  const app = result.data?.currentAppInstallation?.app;
+  const installation = result.data?.currentAppInstallation;
+  const app = installation?.app;
   const shopId = result.data?.shop?.id;
   const appHandle = app?.handle || process.env.SHOPIFY_APP_HANDLE;
   if (!app?.id || !shopId || !appHandle) {
@@ -101,7 +134,17 @@ export async function getShopifyAppIdentity(admin) {
     );
   }
 
-  return { appId: app.id, appHandle, shopId };
+  return {
+    appId: app.id,
+    appHandle,
+    shopId,
+    activeSubscriptions: installation?.activeSubscriptions || [],
+  };
+}
+
+export async function getShopifyAppIdentity(admin) {
+  const { appId, appHandle, shopId } = await fetchAdminAppPricing(admin);
+  return { appId, appHandle, shopId };
 }
 
 async function partnerApiRequest(query, variables) {
@@ -164,27 +207,119 @@ function resolvePlan(items, label) {
   throw new Error(`Unable to identify the ${label} Shopify App Pricing plan.${detail}`);
 }
 
-export async function getAppPricingState(admin) {
-  const identity = await getShopifyAppIdentity(admin);
-  const data = await partnerApiRequest(ACTIVE_SUBSCRIPTION_QUERY, {
-    appId: identity.appId,
-    shopId: identity.shopId,
-  });
-  if (!Object.prototype.hasOwnProperty.call(data, "activeSubscription")) {
-    throw new Error("Shopify Partner API did not return the active subscription field.");
-  }
-  const subscription = data.activeSubscription;
-  const plan = subscription ? resolvePlan(subscription.items, "active") : "FREE";
-  const pendingPlan = subscription?.pendingUpdate?.items?.length
-    ? resolvePlan(subscription.pendingUpdate.items, "pending")
-    : null;
+function matchPlanByText(value) {
+  if (!value) return null;
+  const normalized = String(value).trim().toLowerCase();
+  if (!normalized) return null;
 
+  const handles = getPlanHandles();
+  for (const [planKey, handle] of Object.entries(handles)) {
+    if (handle && normalized === handle.trim().toLowerCase()) {
+      return planKey;
+    }
+  }
+
+  if (/\bpro\b/.test(normalized)) return "PRO";
+  if (/\bbasic\b/.test(normalized)) return "BASIC";
+  if (/\bfree\b/.test(normalized)) return "FREE";
+  return null;
+}
+
+function resolveAdminSubscriptionPlan(subscription) {
+  const lineItems = subscription?.lineItems || [];
+  for (const item of lineItems) {
+    const details = item?.plan?.pricingDetails;
+    if (details?.__typename === "AppRecurringPricing") {
+      const byHandle = matchPlanByText(details.planHandle);
+      if (byHandle) return byHandle;
+    }
+  }
+
+  const byName = matchPlanByText(subscription?.name);
+  if (byName) return byName;
+
+  for (const item of lineItems) {
+    const details = item?.plan?.pricingDetails;
+    if (details?.__typename === "AppRecurringPricing" && details.price?.amount != null) {
+      const amount = Number(details.price.amount);
+      if (!Number.isNaN(amount)) {
+        if (amount >= PLANS.PRO.price) return "PRO";
+        if (amount >= PLANS.BASIC.price) return "BASIC";
+        if (amount === 0) return "FREE";
+      }
+    }
+  }
+
+  return "FREE";
+}
+
+function resolvePlanFromAdminSubscriptions(activeSubscriptions) {
+  const active = (activeSubscriptions || []).filter(
+    (sub) => !sub.status || sub.status === "ACTIVE",
+  );
+  if (!active.length) {
+    return { plan: "FREE", subscription: null };
+  }
+
+  let bestSub = active[0];
+  let bestPlan = "FREE";
+  for (const sub of active) {
+    const candidate = resolveAdminSubscriptionPlan(sub);
+    if ((TIER_RANK[candidate] ?? 0) >= (TIER_RANK[bestPlan] ?? 0)) {
+      bestPlan = candidate;
+      bestSub = sub;
+    }
+  }
+  return { plan: bestPlan, subscription: bestSub };
+}
+
+export async function getAppPricingState(admin) {
+  const { appId, appHandle, shopId, activeSubscriptions } =
+    await fetchAdminAppPricing(admin);
+
+  if (isPartnerApiConfigured()) {
+    try {
+      const data = await partnerApiRequest(ACTIVE_SUBSCRIPTION_QUERY, {
+        appId,
+        shopId,
+      });
+      if (!Object.prototype.hasOwnProperty.call(data, "activeSubscription")) {
+        throw new Error("Shopify Partner API did not return the active subscription field.");
+      }
+      const subscription = data.activeSubscription;
+      const plan = subscription ? resolvePlan(subscription.items, "active") : "FREE";
+      const pendingPlan = subscription?.pendingUpdate?.items?.length
+        ? resolvePlan(subscription.pendingUpdate.items, "pending")
+        : null;
+
+      return {
+        appId,
+        appHandle,
+        shopId,
+        subscription,
+        plan,
+        pendingPlan,
+        cancelAtEndOfCycle: Boolean(subscription?.cancelAtEndOfCycle),
+        source: "partner",
+      };
+    } catch (error) {
+      console.warn(
+        "Partner API subscription lookup failed; falling back to Admin API activeSubscriptions:",
+        error instanceof Error ? error.message : error,
+      );
+    }
+  }
+
+  const { plan, subscription } = resolvePlanFromAdminSubscriptions(activeSubscriptions);
   return {
-    ...identity,
+    appId,
+    appHandle,
+    shopId,
     subscription,
     plan,
-    pendingPlan,
-    cancelAtEndOfCycle: Boolean(subscription?.cancelAtEndOfCycle),
+    pendingPlan: null,
+    cancelAtEndOfCycle: false,
+    source: "admin",
   };
 }
 

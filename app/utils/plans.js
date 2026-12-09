@@ -1,3 +1,8 @@
+export const BILLING_PLAN_NAMES = {
+  BASIC: "FitSize Basic",
+  PRO: "FitSize Pro",
+};
+
 const TIER_RANK = { FREE: 0, BASIC: 1, PRO: 2 };
 
 export const PLANS = {
@@ -21,7 +26,7 @@ export const PLANS = {
   BASIC: {
     key: "BASIC",
     label: "Basic",
-    price: 9,
+    price: 49,
     maxActiveCharts: 10,
     templateTier: "BASIC",
     petCharts: false,
@@ -39,7 +44,7 @@ export const PLANS = {
   PRO: {
     key: "PRO",
     label: "Pro",
-    price: 19,
+    price: 99,
     maxActiveCharts: null, // null = unlimited
     templateTier: "PRO",
     petCharts: true,
