@@ -245,46 +245,7 @@ export default function Overview() {
           </div>
         </section>
 
-        {/* 3. Separate Insights Strip */}
-        <section className="fs-ov-insights" aria-label="Editorial Insights">
-          <div className="fs-ov-insight-card">
-            <div>
-              <div className="fs-ov-insight-eyebrow">Most Viewed Chart</div>
-              <div className="fs-ov-insight-value">
-                {mostViewed ? mostViewed.name : "No views recorded yet"}
-              </div>
-              <div className="fs-ov-insight-sub">
-                {mostViewed
-                  ? `${mostViewed.views} storefront guide views`
-                  : "Views appear here as shoppers open your size guide."}
-              </div>
-            </div>
-            {mostViewed ? (
-              <Link to={`/app/charts/${mostViewed.id}`} className="fs-ov-btn-ghost">
-                Inspect
-              </Link>
-            ) : null}
-          </div>
-
-          <div className="fs-ov-insight-card">
-            <div>
-              <div className="fs-ov-insight-eyebrow">Unassigned Charts</div>
-              <div className="fs-ov-insight-value">
-                {unassigned} {unassigned === 1 ? "chart" : "charts"} awaiting products
-              </div>
-              <div className="fs-ov-insight-sub">
-                {unassigned > 0
-                  ? "Link unassigned charts to products so shoppers can open them."
-                  : "Every chart is currently linked to at least one product."}
-              </div>
-            </div>
-            <Link to="/app/assignments" className="fs-ov-btn-ghost">
-              Manage
-            </Link>
-          </div>
-        </section>
-
-        {/* 4. Quick Actions */}
+        {/* 3. Quick Actions */}
         <section aria-label="Quick Actions">
           <div className="fs-ov-section-head">
             <h2 className="fs-ov-section-title">Quick Actions</h2>
