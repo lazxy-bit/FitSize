@@ -229,8 +229,6 @@ export default function Overview() {
                 Browse Templates
               </Link>
             </div>
-
-            <span className="fs-ov-store-meta">Connected store: {shop}</span>
           </div>
 
           <div className="fs-ov-hero-right">
