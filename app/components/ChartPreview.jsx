@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import ChartTable from "./ChartTable";
+import { getDiagramSvg } from "../utils/measure-diagrams";
 
 export default function ChartPreview({ chart }) {
   const [device, setDevice] = useState("desktop");
@@ -83,17 +84,26 @@ export default function ChartPreview({ chart }) {
           />
           {chart.howToMeasure ? (
             <div style={{ marginTop: 16, paddingTop: 12, borderTop: "1px solid rgba(41,37,31,0.1)" }}>
-              <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6, color: "#29251f" }}>
+              <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8, color: "#29251f" }}>
                 How to measure
               </div>
-              {chart.howToMeasure
-                .split("\n")
-                .filter(Boolean)
-                .map((l, i) => (
-                  <p key={i} style={{ margin: "0 0 6px", fontSize: 13, color: "#5c5449" }}>
-                    {l}
-                  </p>
-                ))}
+              <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+                <div
+                  aria-hidden="true"
+                  style={{ flexShrink: 0 }}
+                  dangerouslySetInnerHTML={{ __html: getDiagramSvg(chart) }}
+                />
+                <div style={{ flex: 1, minWidth: 180 }}>
+                  {chart.howToMeasure
+                    .split("\n")
+                    .filter(Boolean)
+                    .map((l, i) => (
+                      <p key={i} style={{ margin: "0 0 6px", fontSize: 13, color: "#5c5449" }}>
+                        {l}
+                      </p>
+                    ))}
+                </div>
+              </div>
             </div>
           ) : null}
         </div>
