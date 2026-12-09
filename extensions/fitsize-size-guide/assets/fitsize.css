@@ -1,6 +1,6 @@
 /* FitSize — Editorial Inline Fit & Measurements Section */
 .fitsize-inline-section {
-  background: #f8f5ef;
+  background: #ffffff;
   color: #29251f;
   border: 1px solid rgba(41, 37, 31, 0.14);
   border-radius: 6px;
@@ -9,7 +9,7 @@
   max-width: 1200px;
   width: 100%;
   box-sizing: border-box;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--fitsize-font, inherit);
 }
 
 .fitsize-inline-head {
@@ -24,7 +24,7 @@
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #900b32;
+  color: var(--fitsize-accent, #111111);
   margin: 0 0 6px;
 }
 
@@ -33,12 +33,12 @@
   display: inline-block;
   width: 36px;
   height: 1px;
-  background: #900b32;
+  background: var(--fitsize-accent, #111111);
   opacity: 0.6;
 }
 
 .fitsize-inline-title {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--fitsize-font, inherit);
   font-size: 30px;
   font-weight: 500;
   line-height: 1.12;
@@ -63,10 +63,10 @@
 }
 
 .fitsize-inline-chart-heading {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--fitsize-font, inherit);
   font-size: 22px;
   font-weight: 500;
-  color: #900b32;
+  color: var(--fitsize-accent, #111111);
   margin: 0;
 }
 
@@ -94,12 +94,12 @@
 }
 
 .fitsize-unit button[aria-pressed="true"] {
-  background: #900b32;
-  color: #f8f5ef;
+  background: var(--fitsize-accent, #111111);
+  color: #ffffff;
 }
 
 .fitsize-unit button:focus-visible {
-  outline: 2px solid #900b32;
+  outline: 2px solid var(--fitsize-accent, #111111);
   outline-offset: 2px;
 }
 
@@ -115,6 +115,7 @@
   border-collapse: collapse;
   width: 100%;
   font-size: 14px;
+  font-family: inherit;
 }
 
 .fitsize-table th,
@@ -122,24 +123,26 @@
   padding: 12px 16px;
   text-align: center;
   white-space: nowrap;
-  border: 1px solid rgba(41, 37, 31, 0.14);
+  border: 0;
+  border-bottom: 1px solid #e1e3e5;
 }
 
-/* Soft blush header cells */
+.fitsize-inline-section[data-fitsize-table-style="bordered"] .fitsize-table th,
+.fitsize-inline-section[data-fitsize-table-style="bordered"] .fitsize-table td {
+  border: 1px solid #e1e3e5;
+}
+
+/* Chart header colors */
 .fitsize-table thead th {
-  background: #e8c9c1;
-  color: #29251f;
+  background: var(--fitsize-header-bg, #111111);
+  color: var(--fitsize-header-text, #ffffff);
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 600;
 }
 
-/* Burgundy background for the first Size column */
-.fitsize-table thead th:first-child,
 .fitsize-table tbody td:first-child {
-  background: #900b32;
-  color: #f8f5ef;
   font-weight: 600;
 }
 
@@ -148,14 +151,14 @@
   color: #29251f;
 }
 
-.fitsize-table tbody tr:nth-child(even) td:not(:first-child) {
-  background: #f8f5ef;
+.fitsize-inline-section[data-fitsize-table-style="striped"] .fitsize-table tbody tr:nth-child(even) td {
+  background: #f6f6f7;
 }
 
-.fitsize-table tr.fitsize-match td:not(:first-child) {
-  outline: 2px solid #900b32;
+.fitsize-inline-section[data-fitsize-table-style] .fitsize-table tr.fitsize-match td {
+  outline: 2px solid var(--fitsize-accent, #111111);
   outline-offset: -2px;
-  background: rgba(232, 201, 193, 0.35);
+  background: color-mix(in srgb, var(--fitsize-accent, #111111) 12%, white);
 }
 
 /* Interactive Size Row States */
@@ -170,7 +173,7 @@
 }
 
 .fitsize-selected-bar strong {
-  color: #900b32;
+  color: var(--fitsize-accent, #111111);
 }
 
 .fitsize-clear-btn {
@@ -179,7 +182,7 @@
   padding: 0;
   font: inherit;
   font-size: 12px;
-  color: #900b32;
+  color: var(--fitsize-accent, #111111);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -189,17 +192,17 @@
   transition: background-color 0.16s ease;
 }
 
-.fitsize-table tbody tr.fitsize-row--selectable:hover td:not(:first-child) {
-  background: rgba(232, 201, 193, 0.28);
+.fitsize-inline-section[data-fitsize-table-style] .fitsize-table tbody tr.fitsize-row--selectable:hover td {
+  background: color-mix(in srgb, var(--fitsize-accent, #111111) 8%, white);
 }
 
-.fitsize-table tbody tr.fitsize-row--selected td:not(:first-child) {
-  background: rgba(232, 201, 193, 0.55);
+.fitsize-inline-section[data-fitsize-table-style] .fitsize-table tbody tr.fitsize-row--selected td {
+  background: color-mix(in srgb, var(--fitsize-accent, #111111) 18%, white);
   font-weight: 600;
 }
 
 .fitsize-table tbody tr.fitsize-row--selected {
-  outline: 2px solid #900b32;
+  outline: 2px solid var(--fitsize-accent, #111111);
   outline-offset: -2px;
 }
 
@@ -233,11 +236,11 @@
 }
 
 .fitsize-how-heading {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--fitsize-font, inherit);
   font-style: italic;
   font-size: 24px;
   font-weight: 400;
-  color: #900b32;
+  color: var(--fitsize-accent, #111111);
   margin: 0;
 }
 
@@ -247,7 +250,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #900b32;
+  color: var(--fitsize-accent, #111111);
 }
 
 .fitsize-how-list {
@@ -272,8 +275,8 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #900b32;
-  color: #f8f5ef;
+  background: var(--fitsize-accent, #111111);
+  color: #ffffff;
   font-size: 11px;
   font-weight: 600;
   display: inline-flex;
@@ -290,7 +293,7 @@
 }
 
 .fitsize-section h3 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--fitsize-font, inherit);
   font-size: 18px;
   font-weight: 500;
   margin: 0 0 10px;
@@ -325,8 +328,8 @@
 }
 
 .fitsize-rec button {
-  background: #900b32;
-  color: #f8f5ef;
+  background: var(--fitsize-accent, #111111);
+  color: #ffffff;
   border: 0;
   border-radius: 4px;
   padding: 10px 18px;
@@ -341,7 +344,7 @@
 .fitsize-result {
   margin-top: 10px;
   font-weight: 600;
-  color: #900b32;
+  color: var(--fitsize-accent, #111111);
 }
 
 .fitsize-note {
