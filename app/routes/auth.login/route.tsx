@@ -4,12 +4,11 @@ import { redirect, useActionData, useLoaderData } from "react-router";
 import { login } from "../../shopify.server";
 import { loginErrorMessage } from "./error.server";
 import AtelierLogin from "../../components/AtelierLogin";
+import { getEmbeddedLoginRedirect } from "../../utils/login-routing";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const url = new URL(request.url);
-  if (url.searchParams.get("embedded") === "1" || url.searchParams.get("host")) {
-    throw redirect(`/app${url.search}`);
-  }
+  const appEntry = getEmbeddedLoginRedirect(request);
+  if (appEntry) throw redirect(appEntry);
   const errors = loginErrorMessage(await login(request));
 
   return { errors };

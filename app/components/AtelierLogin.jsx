@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Form, useNavigation } from "react-router";
+import { getAppEntryPath } from "../utils/login-routing";
 import "../styles/atelier.css";
 
 const REMEMBER_KEY = "fitsize_remembered_shop";
@@ -9,16 +10,25 @@ export default function AtelierLogin({ error = "" }) {
   const [shop, setShop] = useState("");
   const [remember, setRemember] = useState(true);
   const [showHelp, setShowHelp] = useState(false);
+  const [standalone, setStandalone] = useState(false);
 
   const submitting = navigation.state === "submitting";
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(REMEMBER_KEY);
-      if (saved) setShop(saved);
-    } catch {
-      // Ignore storage access errors in restricted frames
+    if (window.self !== window.top) {
+      window.location.replace(getAppEntryPath(window.location.href));
+      return;
     }
+    const frame = window.requestAnimationFrame(() => {
+      setStandalone(true);
+      try {
+        const saved = window.localStorage.getItem(REMEMBER_KEY);
+        if (saved) setShop(saved);
+      } catch {
+        // Ignore storage access errors in restricted frames
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   function handleSubmit() {
@@ -32,6 +42,8 @@ export default function AtelierLogin({ error = "" }) {
       // Ignore storage access errors
     }
   }
+
+  if (!standalone) return null;
 
   return (
     <main className="fs-login-shell">

@@ -3,13 +3,11 @@ import { redirect, useLoaderData } from "react-router";
 
 import { login } from "../../shopify.server";
 import AtelierLogin from "../../components/AtelierLogin";
+import { getEmbeddedLoginRedirect } from "../../utils/login-routing";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const url = new URL(request.url);
-
-  if (url.searchParams.get("shop")) {
-    throw redirect(`/app?${url.searchParams.toString()}`);
-  }
+  const appEntry = getEmbeddedLoginRedirect(request);
+  if (appEntry) throw redirect(appEntry);
 
   return { showForm: Boolean(login) };
 };
