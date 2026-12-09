@@ -20,6 +20,8 @@ export function buildPayload(chart, settings, plan) {
   return {
     id: chart.id,
     name: chart.name,
+    category: chart.category,
+    templateKey: chart.templateKey,
     unit: chart.unit,
     columns: chart.columns,
     rows: chart.rows,
